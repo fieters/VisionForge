@@ -1,4 +1,4 @@
-import { Button, Result, Skeleton, Tooltip } from "antd";
+import { Button, Drawer, Result, Skeleton, Tooltip } from "antd";
 import { Aperture, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
@@ -7,6 +7,7 @@ import { useProjectEvents } from "../../api/hooks/useProjectEvents";
 import { useProject } from "../../api/hooks/useProjects";
 import { AppTopbar } from "../../components/AppTopbar";
 import { StageBar } from "../../components/StageBar";
+import { useDevice } from "../../hooks/useDevice";
 import { completedViews, deriveView, parseView, type WorkbenchView } from "../../lib/stages";
 import { errorText } from "../../lib/errorText";
 import { loadSidebarCollapsed, saveSidebarCollapsed } from "../../lib/panelState";
@@ -23,8 +24,11 @@ export function WorkbenchPage() {
   const { projectId } = useParams();
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
+  const device = useDevice();
+  const isMobile = device === "mobile";
   const [settingsOpen, setSettingsOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(loadSidebarCollapsed);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(isMobile);
+  const [mobilePanelOpen, setMobilePanelOpen] = useState(false);
   const toggleSidebar = () => {
     const next = !sidebarCollapsed;
     saveSidebarCollapsed(next);
@@ -93,8 +97,7 @@ export function WorkbenchPage() {
               className={styles.panelToggle}
               aria-label={sidebarToggleLabel}
               aria-expanded={!sidebarCollapsed}
-              aria-controls="config-sidebar"
-              onClick={toggleSidebar}
+              onClick={isMobile ? () => setMobilePanelOpen(true) : toggleSidebar}
             >
               {sidebarCollapsed
                 ? <PanelLeftOpen size={16} strokeWidth={1.75} aria-hidden />
@@ -102,54 +105,103 @@ export function WorkbenchPage() {
             </button>
           </Tooltip>
         }
-        center={<StageBar current={view} completed={done} onChange={setView} />}
+        center={isMobile ? null : <StageBar current={view} completed={done} onChange={setView} />}
         settingsOpen={settingsOpen}
         onSettingsOpenChange={setSettingsOpen}
       />
 
-      <div className={styles.shell} data-collapsed={sidebarCollapsed}>
-        <aside id="config-sidebar" className={styles.left} data-collapsed={sidebarCollapsed}>
-          {sidebarCollapsed ? (
-            <div className={styles.rail}>
+      {isMobile ? (
+        <>
+          {/* 手机底部阶段切换条 */}
+          <div className={styles.mobileStageBar}>
+            <StageBar current={view} completed={done} onChange={setView} />
+          </div>
+          {/* 主内容区 */}
+          <main className={styles.mobileMain}>
+            {renderStage(view, detail, setView)}
+          </main>
+          {/* 底部导航 */}
+          <nav className={styles.mobileBottomNav}>
+            {(["setup", "storyboard", "results"] as WorkbenchView[]).map((v) => (
               <button
-                type="button"
-                className={styles.railExpand}
-                aria-label={sidebarToggleLabel}
-                onClick={toggleSidebar}
+                key={v}
+                className={`${styles.mobileNavBtn} ${view === v ? styles.mobileNavBtnActive : ""}`}
+                onClick={() => setView(v)}
               >
-                <PanelLeftOpen size={16} strokeWidth={1.75} aria-hidden />
+                {v === "setup" ? "配置" : v === "storyboard" ? "分镜" : "结果"}
               </button>
-              <span className={styles.railLabel}>配置面板</span>
-            </div>
-          ) : (
+            ))}
+          </nav>
+          {/* 配置面板 Drawer */}
+          <Drawer
+            title="配置"
+            placement="left"
+            width="85%"
+            open={mobilePanelOpen}
+            onClose={() => setMobilePanelOpen(false)}
+            closable
+          >
             <SetupPanel detail={detail} />
-          )}
-        </aside>
-        <main className={styles.preview}>
-          {view === "setup" ? (
-            <div className={styles.setupPreview}>
-              <div className={styles.previewHeader}>
-                <p className={styles.eyebrow}>素材</p>
-                <span className={styles.previewCount}>{detail.assets.length} 个素材</span>
+          </Drawer>
+        </>
+      ) : (
+        <div className={styles.shell} data-collapsed={sidebarCollapsed}>
+          <aside id="config-sidebar" className={styles.left} data-collapsed={sidebarCollapsed}>
+            {sidebarCollapsed ? (
+              <div className={styles.rail}>
+                <button
+                  type="button"
+                  className={styles.railExpand}
+                  aria-label={sidebarToggleLabel}
+                  onClick={toggleSidebar}
+                >
+                  <PanelLeftOpen size={16} strokeWidth={1.75} aria-hidden />
+                </button>
+                <span className={styles.railLabel}>配置面板</span>
               </div>
-              <AssetsStage detail={detail} compact={false} />
-            </div>
-          ) : null}
-          {view === "productify" ? (
-            <ProductifyStage detail={detail} onDone={() => setView("storyboard")} />
-          ) : null}
-          {view === "storyboard" ? (
-            <StoryboardStage detail={detail} onGenerated={() => setView("style-shot")} />
-          ) : null}
-          {view === "style-shot" ? (
-            <StyleShotStage detail={detail} onStyleApproved={() => setView("prompt-review")} />
-          ) : null}
-          {view === "prompt-review" ? (
-            <PromptReviewStage detail={detail} onDispatched={() => setView("results")} />
-          ) : null}
-          {view === "results" ? <ResultsWorkspace detail={detail} /> : null}
-        </main>
-      </div>
+            ) : (
+              <SetupPanel detail={detail} />
+            )}
+          </aside>
+          <main className={styles.preview}>
+            {renderStage(view, detail, setView)}
+          </main>
+        </div>
+      )}
     </div>
   );
+}
+
+function renderStage(
+  view: WorkbenchView,
+  detail: NonNullable<ReturnType<typeof useProject>["data"]>,
+  setView: (v: WorkbenchView) => void,
+) {
+  if (view === "setup") {
+    return (
+      <div className={styles.setupPreview}>
+        <div className={styles.previewHeader}>
+          <p className={styles.eyebrow}>素材</p>
+          <span className={styles.previewCount}>{detail.assets.length} 个素材</span>
+        </div>
+        <AssetsStage detail={detail} compact={false} />
+      </div>
+    );
+  }
+  if (view === "productify") {
+    return <ProductifyStage detail={detail} onDone={() => setView("storyboard")} />;
+  }
+  if (view === "storyboard") {
+    return <StoryboardStage detail={detail} onGenerated={() => setView("style-shot")} />;
+  }
+  if (view === "style-shot") {
+    return <StyleShotStage detail={detail} onStyleApproved={() => setView("prompt-review")} />;
+  }
+  if (view === "prompt-review") {
+    return <PromptReviewStage detail={detail} onDispatched={() => setView("results")} />;
+  }
+  if (view === "results") {
+    return <ResultsWorkspace detail={detail} />;
+  }
+  return null;
 }

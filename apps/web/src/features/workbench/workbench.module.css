@@ -4023,3 +4023,91 @@ span.editLayersChipName {
 .layerStackEye[data-hidden] { color: var(--text-3); }
 .layerStackFoot { padding: 10px 20px; border-top: 1px solid var(--line-1); background: var(--bg-1); }
 .layerStackFoot p { margin: 0; font-size: 12px; color: var(--text-3); }
+
+/* ===== 手机适配 (≤768px) ===== */
+@media (max-width: 768px) {
+  .page {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .shell {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto minmax(0, 1fr);
+    overflow: visible;
+  }
+  .shell[data-collapsed="true"] {
+    grid-template-columns: 1fr;
+  }
+  .left {
+    border-right: 0;
+    border-bottom: 1px solid var(--line-1);
+    max-height: 55vh;
+    padding: 12px !important;
+  }
+  .preview {
+    padding: 12px;
+  }
+  .paramGrid {
+    grid-template-columns: 1fr;
+  }
+  .setupPreview {
+    padding: 16px 8px;
+  }
+  .setupPreview h1,
+  .setupPreview h2 {
+    font-size: 18px !important;
+  }
+}
+
+/* ===== Mobile layout (active when <768px) ===== */
+.mobileStageBar {
+  flex-shrink: 0;
+  padding: 8px 12px;
+  background: var(--surface-1);
+  border-bottom: 1px solid var(--line-1);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.mobileStageBar::-webkit-scrollbar { display: none; }
+
+.mobileMain {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 12px;
+  padding-bottom: 72px; /* leave space for bottom nav */
+  -webkit-overflow-scrolling: touch;
+}
+
+.mobileBottomNav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: var(--surface-1);
+  border-top: 1px solid var(--line-1);
+  padding: 8px 0 env(safe-area-inset-bottom);
+  z-index: 1000;
+}
+
+.mobileNavBtn {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 8px 4px;
+  border: none;
+  background: transparent;
+  color: var(--text-3);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mobileNavBtnActive {
+  color: var(--accent);
+  font-weight: 600;
+}

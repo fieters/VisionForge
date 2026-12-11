@@ -58,3 +58,22 @@
   font-size: 12px;
   white-space: nowrap;
 }
+
+/* ===== 手机适配 ===== */
+@media (max-width: 768px) {
+  .bar {
+    border-radius: var(--radius-s);
+  }
+  .item {
+    padding: 6px 4px;
+    gap: 2px;
+    flex-direction: column;
+    font-size: 10px;
+  }
+  .label {
+    display: none;
+  }
+  .index {
+    font-size: 10px;
+  }
+}
