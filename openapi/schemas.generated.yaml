@@ -724,8 +724,8 @@ components:
           default: 1
           type: integer
         kind:
-          default: ecomgen.suite
-          const: ecomgen.suite
+          default: VisionForge.suite
+          const: VisionForge.suite
           type: string
         id:
           type: string

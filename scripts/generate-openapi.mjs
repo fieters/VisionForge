@@ -124,7 +124,7 @@ const bundled = {
 writeOrCheck(openapiRoot, dumpGenerated(bundled));
 
 if (check) {
-  const temp = mkdtempSync(join(tmpdir(), "ecomgen-contract-")).replaceAll("\\", "/");
+  const temp = mkdtempSync(join(tmpdir(), "VisionForge-contract-")).replaceAll("\\", "/");
   try {
     const generated = join(temp, "schema.d.ts");
     const result = spawnSync("pnpm", ["--filter", "@ecomgen/web", "exec", "openapi-typescript", "../../openapi.yaml", "-o", generated], { cwd: root, stdio: "inherit", shell: true });

@@ -73,7 +73,7 @@ describe("computeLongImageSlices", () => {
 
 describe("renderLongImage", () => {
   it("渲染长图与切片：宽度统一、总高与几何一致", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "ecomgen-long-image-test-"));
+    const dir = await mkdtemp(join(tmpdir(), "VisionForge-long-image-test-"));
     try {
       const first = join(dir, "a.png");
       const second = join(dir, "b.png");

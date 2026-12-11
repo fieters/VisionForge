@@ -376,8 +376,8 @@ describe("EcomRepository", () => {
   });
 
   it("migrates existing projects with empty market and copy language while preserving platform selection", () => {
-    const directory = mkdtempSync(join(tmpdir(), "ecomgen-migration-"));
-    const filename = join(directory, "ecomgen.db");
+    const directory = mkdtempSync(join(tmpdir(), "VisionForge-migration-"));
+    const filename = join(directory, "VisionForge.db");
     try {
       const database = openDatabase(filename);
       database.exec("DROP TABLE projects");
@@ -422,8 +422,8 @@ describe("EcomRepository", () => {
   });
 
   it("removes legacy output review columns without losing output lineage", () => {
-    const directory = mkdtempSync(join(tmpdir(), "ecomgen-output-migration-"));
-    const filename = join(directory, "ecomgen.db");
+    const directory = mkdtempSync(join(tmpdir(), "VisionForge-output-migration-"));
+    const filename = join(directory, "VisionForge.db");
     try {
       const legacy = new Database(filename);
       legacy.exec(`
@@ -457,8 +457,8 @@ describe("EcomRepository", () => {
   });
 
   it("adds generation keys before creating their indexes on legacy outputs", () => {
-    const directory = mkdtempSync(join(tmpdir(), "ecomgen-generation-key-migration-"));
-    const filename = join(directory, "ecomgen.db");
+    const directory = mkdtempSync(join(tmpdir(), "VisionForge-generation-key-migration-"));
+    const filename = join(directory, "VisionForge.db");
     try {
       const legacy = new Database(filename);
       legacy.exec(`
@@ -769,8 +769,8 @@ describe("EcomRepository", () => {
   });
 
   it("spec_json 缺少契约新增维度时，开库迁移补齐缺失键且不动已有取值", () => {
-    const directory = mkdtempSync(join(tmpdir(), "ecomgen-model-spec-"));
-    const filename = join(directory, "ecomgen.sqlite");
+    const directory = mkdtempSync(join(tmpdir(), "VisionForge-model-spec-"));
+    const filename = join(directory, "VisionForge.sqlite");
     try {
       const database = openDatabase(filename);
       const repository = new EcomRepository(database);

@@ -13,7 +13,7 @@ vi.mock("@ecomgen/jobs", async (importOriginal) => {
   const connection = { duplicate: () => connection, quit: async () => { } };
   return {
     ...actual,
-    QUEUE_NAME: "ecomgen-test",
+    QUEUE_NAME: "VisionForge-test",
     createRedisConnection: () => connection,
     createJobQueue: () => ({ close: async () => { }, getJob: async () => undefined }),
     enqueue: vi.fn(async () => { }),
@@ -57,10 +57,10 @@ function seedPattern(name: string, storagePath: string | null = "patterns/seed.p
 }
 
 beforeEach(async () => {
-  dataDir = mkdtempSync(join(tmpdir(), "ecomgen-api-test-"));
+  dataDir = mkdtempSync(join(tmpdir(), "VisionForge-api-test-"));
   app = await buildApi({ dataDir, redisUrl: "redis://127.0.0.1:6399", masterKey: Buffer.alloc(32, 7).toString("base64") });
   // 与 buildApi 共享同一个文件库，保证端点操作和断言看到相同的状态真相
-  database = openDatabase(join(dataDir, "ecomgen.sqlite"));
+  database = openDatabase(join(dataDir, "VisionForge.sqlite"));
   repository = new EcomRepository(database);
   // enqueue 是模块级共享 mock：逐用例重置到成功实现（once 行为会跨用例排队，只 clear 调用计数不够），
   // 断言不依赖文件内的执行顺序
@@ -1407,7 +1407,7 @@ describe("源入口接「接着成包」", () => {
 
   it("提取带上成包答案：同一次请求建源任务 + 指向它的 SOURCE 步骤，且不在 API 侧起跑后续步骤", async () => {
     const provider = segmentationProvider();
-    const boundary = "----ecomgen-test-boundary";
+    const boundary = "----VisionForge-test-boundary";
     const answers = { specId: "tshirt-front-12x16", layout: "CENTERED", listingPlatform: "ETSY", listingProviderId: provider.id, listingModelId: "reasoner" };
     const response = await app.inject({
       method: "POST",
@@ -1438,7 +1438,7 @@ describe("源入口接「接着成包」", () => {
   it("生成式提取走生图模型：底版能力提交前校验，mode 与底版进任务快照", async () => {
     // DEFAULT_MODELS 的 image 模型不支持透明底（supportsTransparentBackground 按 id 家族判定）
     const provider = saveProvider();
-    const boundary = "----ecomgen-test-boundary";
+    const boundary = "----VisionForge-test-boundary";
     const files = { field: "file", filename: "source.png", mimeType: "image/png", content: await pngBuffer() };
 
     // 要透明底而模型给不了：提交即拒，且发生在落源图之前，不留半个花型
@@ -1463,7 +1463,7 @@ describe("源入口接「接着成包」", () => {
 
   it("上传带上成包答案：图案已在库里，直接按既有花型起跑验缝", async () => {
     const provider = segmentationProvider();
-    const boundary = "----ecomgen-test-boundary";
+    const boundary = "----VisionForge-test-boundary";
     const answers = { specId: "mug-11oz-wrap", listingPlatform: "AMAZON", listingProviderId: provider.id, listingModelId: "reasoner" };
     const response = await app.inject({
       method: "POST",
@@ -1487,7 +1487,7 @@ describe("源入口接「接着成包」", () => {
 
   it("成包答案本身出错时整条请求被拒，不留半个花型", async () => {
     const provider = segmentationProvider();
-    const boundary = "----ecomgen-test-boundary";
+    const boundary = "----VisionForge-test-boundary";
     const files = { field: "file", filename: "tile.png", mimeType: "image/png", content: await pngBuffer() };
 
     // 未知规格：答案在入队前就被校验，花型不该入库

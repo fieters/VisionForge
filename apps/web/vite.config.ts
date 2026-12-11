@@ -4,6 +4,7 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   plugins: [react()],
   server: {
+    host: "0.0.0.0",
     port: 5173,
     // CORS 兜底（契约缺口 13.8）：联调若跨域失败，设 VITE_API_BASE_URL=/api/v1 走此代理，不改后端
     proxy: {

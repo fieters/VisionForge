@@ -1,4 +1,4 @@
-const KEY = "ecomgen.workspace.sidebarCollapsed";
+const KEY = "VisionForge.workspace.sidebarCollapsed";
 
 export function loadSidebarCollapsed(): boolean {
   try {

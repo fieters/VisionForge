@@ -2,7 +2,7 @@
 
 ## 项目概览
 
-EcomGen 是面向个人卖家的电商 AI 生成套图工具。当前后端优先，桌面优先，本机 Windows 开发；前后端分离，后端由 API、Worker 和共享包组成。
+VisionForge 是面向个人卖家的电商 AI 生成套图工具。当前后端优先，桌面优先，本机 Windows 开发；前后端分离，后端由 API、Worker 和共享包组成。
 
 - `apps/api`：Fastify HTTP API、文件上传、Provider 配置、SSE 事件。
 - `apps/web`：React + Vite 桌面优先工作台；经 `VITE_API_BASE_URL` 访问 API，不直连 Redis/SQLite/Provider。
@@ -23,7 +23,7 @@ EcomGen 是面向个人卖家的电商 AI 生成套图工具。当前后端优�
 - Windows、Node.js 22+、pnpm 11+
 - Redis 6.2+（BullMQ 官方建议；本机开发可使用现有 Redis）
 - Docker Desktop（仅用于直接使用者的 Compose 部署或需要隔离服务时）
-- `ECOMGEN_MASTER_KEY`：Base64 编码的 32 字节密钥
+- `VisionForge_MASTER_KEY`：Base64 编码的 32 字节密钥
 
 复制 `.env.example` 为 `.env`，不要提交真实 API Key、主密钥、SQLite 数据库或生成文件。
 
@@ -45,7 +45,7 @@ pnpm gen:check
 pnpm verify-contracts
 ```
 
-API 默认监听 `http://127.0.0.1:8787`，业务接口前缀为 `/api/v1`。API 与 Worker 必须使用同一个 `REDIS_URL`、`ECOMGEN_MASTER_KEY`、`ECOMGEN_DATA_DIR` 和 `ECOMGEN_QUEUE_NAME`。
+API 默认监听 `http://127.0.0.1:8787`，业务接口前缀为 `/api/v1`。API 与 Worker 必须使用同一个 `REDIS_URL`、`VisionForge_MASTER_KEY`、`VisionForge_DATA_DIR` 和 `VisionForge_QUEUE_NAME`。
 
 Docker Compose 面向直接使用者：
 
@@ -88,7 +88,7 @@ pnpm test:affected    # 改动包 + 依赖方（测试要验证调用方没被�
 pnpm build:affected   # 改动包 + 上游依赖（构建要先有上游 dist）
 ```
 
-- 基线默认 `origin/main`，按 `ECOMGEN_BASE_REF` → `origin/main` → `main` 依次探测；基线不可达时显式失败，不静默改变范围。
+- 基线默认 `origin/main`，按 `VisionForge_BASE_REF` → `origin/main` → `main` 依次探测；基线不可达时显式失败，不静默改变范围。
 - 只改测试文件时不牵连依赖方；`*.md` 与 `docs/` 不计入改动集合。
 - 改动根级共享配置（`pnpm-lock.yaml`、`pnpm-workspace.yaml`、根 `package.json`、`tsconfig.base.json`、`scripts/`、`Dockerfile`、`docker-compose.yml`、`openapi*`）会自动升级为全量，因为这些文件的影响面无法从依赖图推导。
 - `pnpm test` 与 `pnpm build` 是全量入口，只有两种情况用：改动命中上面那份根级共享配置清单（`scripts/affected.mjs` 会自动升级，不靠人判断），或者用户明确要求。除此之外不要用它们。
@@ -128,7 +128,7 @@ pnpm build:affected   # 改动包 + 上游依赖（构建要先有上游 dist）
 - Provider API Key 只通过 API 接收并加密保存，响应不得回传密钥。
 - 浏览器不得直连 Redis、SQLite、Provider 或本地存储目录。
 - Prompt、`manifest.json` 和日志不得写入 API Key、主密钥或其他凭据。
-- 用户上传文件和模型输出默认保存在 `ECOMGEN_DATA_DIR`；不要提交 `data/`、`data-e2e-*` 或生成的 ZIP。
+- 用户上传文件和模型输出默认保存在 `VisionForge_DATA_DIR`；不要提交 `data/`、`data-e2e-*` 或生成的 ZIP。
 
 ## 文档参考
 

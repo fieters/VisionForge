@@ -84,7 +84,7 @@ export async function executePrintPack(ctx: WorkerContext, job: JobRecord): Prom
     }
     const storedSeamless = seamlessTile ? await storage.putPrintPackArtifact(record.id, `${safeName(pattern.name)}_${spec.id}_seamless-tile`, seamlessTile) : null;
     const manifest = {
-      kind: "ecomgen.print-pack" as const,
+      kind: "VisionForge.print-pack" as const,
       manifestVersion: 1 as const,
       printPackId: record.id,
       jobId: job.id,

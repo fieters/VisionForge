@@ -381,13 +381,13 @@ export function ListingModelSelect({ value, onChange, size }: { value: string | 
   // 未选择时回填默认值：localStorage 的最近选择优先，其次取第一个视觉模型。
   useEffect(() => {
     if (value || reasoningOptions.length === 0) return;
-    const stored = window.localStorage.getItem("ecomgen.patterns.listing");
+    const stored = window.localStorage.getItem("VisionForge.patterns.listing");
     onChange(stored && reasoningOptions.some((option) => option.value === stored) ? stored : reasoningOptions[0]!.value);
   }, [value, reasoningOptions, onChange]);
 
   // 与 ImageModelSelect 同理：写也收进组件，三个调用入口（工作区/流水线/批量文案）行为一致。
   const select = (key: string) => {
-    window.localStorage.setItem("ecomgen.patterns.listing", key);
+    window.localStorage.setItem("VisionForge.patterns.listing", key);
     onChange(key);
   };
 

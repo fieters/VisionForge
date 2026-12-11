@@ -20,7 +20,11 @@ export type StoryboardShotRole = NonNullable<StoryboardItem["shotRole"]>;
 export type Output = components["schemas"]["Output"];
 // GENERATE 任务由 API 按 storyboard item 逐个创建，仓储记录直接序列化出 storyboardItemId
 // （契约 Job schema 未声明该字段）；前端用它把失败任务关联回分镜展示
-export type Job = components["schemas"]["Job"] & { storyboardItemId?: string | null };
+export type Job = components["schemas"]["Job"] & {
+  storyboardItemId?: string | null;
+  /** 任务输入 payload（API 端未在 schema 暴露，前端用它识别 style-shot / intent 等） */
+  input?: Record<string, unknown>;
+};
 export type CreateProjectInput = components["schemas"]["CreateProjectInput"];
 export type UpdateProjectInput = components["schemas"]["UpdateProjectInput"];
 export interface PlanningConfigSnapshot {

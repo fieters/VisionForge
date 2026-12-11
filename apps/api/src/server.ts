@@ -2,14 +2,14 @@ import { resolve } from "node:path";
 import { resolveDataDir } from "@ecomgen/core";
 import { buildApi } from "./app.js";
 
-const masterKey = process.env.ECOMGEN_MASTER_KEY;
-if (!masterKey) throw new Error("ECOMGEN_MASTER_KEY must be a base64-encoded 32-byte key");
+const masterKey = process.env.VisionForge_MASTER_KEY;
+if (!masterKey) throw new Error("VisionForge_MASTER_KEY must be a base64-encoded 32-byte key");
 const projectRoot = resolve(import.meta.dirname, "../../..");
 const app = await buildApi({
-  dataDir: resolveDataDir(process.env.ECOMGEN_DATA_DIR, projectRoot),
+  dataDir: resolveDataDir(process.env.VisionForge_DATA_DIR, projectRoot),
   redisUrl: process.env.REDIS_URL ?? "redis://127.0.0.1:6379",
   masterKey,
-  corsOrigins: corsOriginsFromEnv(process.env.ECOMGEN_CORS_ORIGINS),
+  corsOrigins: corsOriginsFromEnv(process.env.VisionForge_CORS_ORIGINS),
 });
 await app.listen({ host: process.env.HOST ?? "127.0.0.1", port: Number(process.env.PORT ?? 8787) });
 
@@ -23,10 +23,10 @@ for (const signal of ["SIGINT", "SIGTERM"] as const) {
   });
 }
 
-/** ECOMGEN_CORS_ORIGINS 是逗号分隔的来源白名单；显式设置为空视为配置错误而非静默回退。 */
+/** VisionForge_CORS_ORIGINS 是逗号分隔的来源白名单；显式设置为空视为配置错误而非静默回退。 */
 function corsOriginsFromEnv(raw: string | undefined): string[] | undefined {
   if (raw === undefined) return undefined;
   const entries = raw.split(",").map((entry) => entry.trim());
-  if (entries.some((entry) => entry === "")) throw new Error("ECOMGEN_CORS_ORIGINS must not contain empty origins");
+  if (entries.some((entry) => entry === "")) throw new Error("VisionForge_CORS_ORIGINS must not contain empty origins");
   return entries;
 }

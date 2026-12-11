@@ -130,7 +130,7 @@ export async function renderLongImage(params: {
   const layout = computeLongImageLayout(dimensions, config);
   const slices = config.sliceHeight ? computeLongImageSlices(layout, config.sliceHeight) : [];
   const encode = (image: Sharp) => image.jpeg({ quality: LONG_IMAGE_ENCODING_QUALITY });
-  const dir = await mkdtemp(join(tmpdir(), "ecomgen-long-image-"));
+  const dir = await mkdtemp(join(tmpdir(), "VisionForge-long-image-"));
   try {
     // 每屏先缩放成 PNG 中间 buffer 再 composite（print-pack 同款模式）：压缩态中间体把峰值内存
     // 压在画布一份 raw 上；不用 sharp 实例直接作 composite 输入——0.35.x 会把实例选项里的

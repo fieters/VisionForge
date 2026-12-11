@@ -102,7 +102,7 @@ describe("planStoryboard", () => {
   it("adds strict JSON Schema only when the model advertises structured output", async () => {
     await planStoryboard(input);
     const payload = { messages: [] };
-    expect(captured.options?.onPayload?.(payload, { id: "model", baseUrl: "https://custom-gateway.example/v1", api: "openai-completions", provider: "provider", ecomgenSupportsStructuredOutput: true } as never)).toMatchObject({ response_format: { type: "json_schema", json_schema: { strict: true } } });
+    expect(captured.options?.onPayload?.(payload, { id: "model", baseUrl: "https://custom-gateway.example/v1", api: "openai-completions", provider: "provider", VisionForgeSupportsStructuredOutput: true } as never)).toMatchObject({ response_format: { type: "json_schema", json_schema: { strict: true } } });
     expect(captured.options?.onPayload?.(payload, { id: "qwen-plus", baseUrl: "https://dashscope.aliyuncs.com/compatible-mode/v1" })).toBe(payload);
   });
 

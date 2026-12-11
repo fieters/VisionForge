@@ -168,13 +168,13 @@ export class JobCancelled extends Error { }
 export function projectIdFor(job: JobRecord): string { if (!job.projectId) throw new Error(`Job ${job.id} is not bound to a project`); return job.projectId; }
 
 /** 一个 Job 的每个候选使用独立稳定键，重试不会再次落库或写出另一份文件。 */
-export function generationKeyFor(jobId: string, candidateIndex: number): string { return `ecomgen:generation:${jobId}:candidate:${candidateIndex}`; }
+export function generationKeyFor(jobId: string, candidateIndex: number): string { return `VisionForge:generation:${jobId}:candidate:${candidateIndex}`; }
 
 export function extensionForMime(mimeType: string): string { return mimeType.includes("webp") ? ".webp" : mimeType.includes("jpeg") ? ".jpg" : ".png"; }
 
 export function mimeForStoragePath(path: string): string { if (path.endsWith(".jpg") || path.endsWith(".jpeg")) return "image/jpeg"; if (path.endsWith(".webp")) return "image/webp"; return "image/png"; }
 
-export function safeName(value: string): string { return value.replace(/[\\/:*?"<>|]+/g, "_").slice(0, 80) || "ecomgen"; }
+export function safeName(value: string): string { return value.replace(/[\\/:*?"<>|]+/g, "_").slice(0, 80) || "VisionForge"; }
 
 /** 生成结果入库派生：读取尺寸并尽量写入缩略图缓存；任一步失败都不阻断生成主流程。 */
 export async function outputDerivatives(storage: LocalAssetStore, hash: string, image: Buffer): Promise<{ width: number | null; height: number | null }> {

@@ -16,7 +16,7 @@ const document = {
 const tempDirs: string[] = [];
 
 function tempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), "ecomgen-suites-"));
+  const dir = mkdtempSync(join(tmpdir(), "VisionForge-suites-"));
   tempDirs.push(dir);
   return dir;
 }

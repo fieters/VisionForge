@@ -412,7 +412,7 @@ export function SuitePickerDialog({ open, value, onChange, onClose }: SuitePicke
           value={importText}
           onChange={(event) => setImportText(event.target.value)}
           autoSize={{ minRows: 12, maxRows: 20 }}
-          placeholder='{ "kind": "ecomgen.suite", "name": "…", "category": { "l1": "…", "l2": "…", "leaf": "…" }, "styleLock": { "lockText": "…" }, "shots": [ … ] }'
+          placeholder='{ "kind": "VisionForge.suite", "name": "…", "category": { "l1": "…", "l2": "…", "leaf": "…" }, "styleLock": { "lockText": "…" }, "shots": [ … ] }'
         />
       </Modal>
     </>

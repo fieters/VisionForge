@@ -600,7 +600,7 @@ export function PatternDraftWorkspacePage() {
           <Section title="模型">
             <ImageModelSelect
               value={modelKey}
-              storageKey="ecomgen.patternDrafts.model"
+              storageKey="VisionForge.patternDrafts.model"
               onChange={(key) => {
                 const { providerId, modelId } = parseModelKey(key);
                 patchLocal({ conditions: { ...local.conditions, providerId, imageModelId: modelId } });

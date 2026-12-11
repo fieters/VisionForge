@@ -2,7 +2,7 @@
  * 契约缺口：CreateProjectInput 不含 imageTypes（规划才接收）。
  * 向导所选模板 ID 暂存 sessionStorage，P4 规划面板读取；不改后端。
  */
-const PREFIX = "ecomgen.imageTypes.";
+const PREFIX = "VisionForge.imageTypes.";
 
 export function saveImageTypes(projectId: string, ids: readonly string[]): void {
   try {

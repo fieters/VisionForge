@@ -1,4 +1,4 @@
-# EcomGen Agent 流程优化方案（Pi Agent）
+# VisionForge Agent 流程优化方案（Pi Agent）
 
 > 状态：方案评审稿（2026-08-30）  
 > 范围：只讨论 Agent、分镜规划、AI 帮写、Prompt 组装和 Provider 调用；本轮不修改源码、不改变现有契约。  
@@ -470,8 +470,8 @@ artifactKey = hash(
 - [DeepSeek Context Caching](https://api-docs.deepseek.com/guides/kv_cache/)：prefix unit、完整匹配和持久化规则。
 - [百炼 Context Cache](https://help.aliyun.com/zh/model-studio/context-cache)：OpenAI-compatible/DashScope/Anthropic-compatible 的显式/隐式缓存、工具定义稳定性和 1,024 Token 门槛。
 - [Pi Agent 源码](https://github.com/earendil-works/pi/blob/main/packages/agent/src/agent.ts)：`Agent.sessionId` 和运行配置。
-- [Pi Agent 适配器 README](../packages/agent/README.md)：EcomGen 当前与 Pi 的职责边界。
-- [EcomGen Runtime Architecture](../ARCHITECTURE.md)：Worker 执行器、Agent 最终 Prompt 和模板边界。
+- [Pi Agent 适配器 README](../packages/agent/README.md)：VisionForge 当前与 Pi 的职责边界。
+- [VisionForge Runtime Architecture](../ARCHITECTURE.md)：Worker 执行器、Agent 最终 Prompt 和模板边界。
 
 ## 10. 本轮交付边界
 

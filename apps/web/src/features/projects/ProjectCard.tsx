@@ -116,6 +116,8 @@ export function ProjectCard({ project, onArchiveChange, onDeleteRequest }: Proje
             }}
             trigger={["click"]}
             placement="bottomRight"
+            getPopupContainer={() => document.body}
+            overlayClassName="project-card-dropdown"
           >
             <button
               type="button"

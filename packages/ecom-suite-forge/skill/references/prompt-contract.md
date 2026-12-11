@@ -1,6 +1,6 @@
 # Prompt Contract
 
-The rules for every `promptTemplate` this skill emits. Distilled from the EcomGen upstream prompt contract and cross-checked against industry practice. Non-negotiable unless the user overrides explicitly.
+The rules for every `promptTemplate` this skill emits. Distilled from the VisionForge upstream prompt contract and cross-checked against industry practice. Non-negotiable unless the user overrides explicitly.
 
 ---
 
@@ -166,4 +166,4 @@ For UGC / lifestyle / 买家秀 looks, use the anti-AI kit:
 
 ## 8. No-invented-facts rule
 
-Never write certifications, lab numbers, ratings, sales counts, awards, efficacy, or reviews that aren't verifiable. EcomGen must not mask missing inputs or provider failures with fabricated success.
+Never write certifications, lab numbers, ratings, sales counts, awards, efficacy, or reviews that aren't verifiable. VisionForge must not mask missing inputs or provider failures with fabricated success.

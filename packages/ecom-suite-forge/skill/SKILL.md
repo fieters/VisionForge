@@ -1,6 +1,6 @@
 ---
 name: ecom-suite-forge
-description: Turn one complete set of viral/hit e-commerce product images (爆款套图) into a single reusable EcomGen suite template (套图模版): classify by L1/L2 category, decompose into a conversion-ordered storyboard, and write per-shot prompt templates that are fully detached from the original images so they can later be reused with any user product photo. Use when the user supplies a folder/set of 爆款电商图片 and asks to 拆解/提炼/复刻成套图模版, or wants to build or expand a 套图库.
+description: Turn one complete set of viral/hit e-commerce product images (爆款套图) into a single reusable VisionForge suite template (套图模版): classify by L1/L2 category, decompose into a conversion-ordered storyboard, and write per-shot prompt templates that are fully detached from the original images so they can later be reused with any user product photo. Use when the user supplies a folder/set of 爆款电商图片 and asks to 拆解/提炼/复刻成套图模版, or wants to build or expand a 套图库.
 ---
 
 # ECOM SUITE FORGE
@@ -30,7 +30,7 @@ So every template you emit must satisfy: **swap in a different product, and it s
 
 **Out (do NOT do):**
 - Do not generate images. This skill only forges templates.
-- Do not touch the EcomGen codebase; the template is a data artifact for later integration.
+- Do not touch the VisionForge codebase; the template is a data artifact for later integration.
 - Do not process multiple sets at once. One set, one suite. If the user gives many, do them one by one.
 - Do not align `leaf` to any external id; it is free text at product-name granularity.
 
@@ -46,7 +46,7 @@ If the user gives only a single image, say so and ask for the **whole set** — 
 4. **Every shot is fully specified.** A shot without 机位/景别/光位/背景/台面/道具/产品占比 is incomplete.
 5. **Prompt contract.** English, natural language, concise. Hex colors (never color words). Numeric product occupancy. A negative list on every prompt. Chinese in-image text wrapped in 「」, only for suites that explicitly ask for rendered in-image copy. Full rules in `references/prompt-contract.md`.
 6. **Whole-set consistency.** Build one **Campaign Style Lock** and reuse it verbatim in every shot; vary angle/background/shot purpose so the set does not look like one photo repeated. See `references/prompt-contract.md`.
-7. **No invented facts.** Never write certifications, lab numbers, ratings, sales counts, or efficacy claims that are not verifiable from the images or the user — carry trust with verifiable visual details instead (material close-ups, craftsmanship, real contents). EcomGen forbids fabricated success.
+7. **No invented facts.** Never write certifications, lab numbers, ratings, sales counts, or efficacy claims that are not verifiable from the images or the user — carry trust with verifiable visual details instead (material close-ups, craftsmanship, real contents). VisionForge forbids fabricated success.
 8. **Category comes from the built-in list.** `L1` and `L2` must be exact strings from `references/category-taxonomy.md`. `leaf` is your own free-text product name.
 
 ---
@@ -98,9 +98,9 @@ Run `references/quality-checklist.md`. **All P0 items must pass.** If any P0 fai
 
 ---
 
-## SHOT ROLE MAPPING (industry shot type → EcomGen `shotRole`)
+## SHOT ROLE MAPPING (industry shot type → VisionForge `shotRole`)
 
-EcomGen defines exactly 8 immutable roles: `HERO, PAIN_POINT, COMPARISON, SCENE, DETAIL, TRUST, VARIANT, CTA`. Map the industry image types onto them:
+VisionForge defines exactly 8 immutable roles: `HERO, PAIN_POINT, COMPARISON, SCENE, DETAIL, TRUST, VARIANT, CTA`. Map the industry image types onto them:
 
 | Industry image type | `shotRole` | Purpose |
 |---|---|---|
@@ -138,7 +138,7 @@ Rules:
 ```jsonc
 {
   "schemaVersion": 1,
-  "kind": "ecomgen.suite",
+  "kind": "VisionForge.suite",
   "id": "suite-hufugehu-jiemianru",
   "name": "氨基酸温和不紧绷洁面乳款",
   "category": { "l1": "护肤个护", "l2": "面部护理", "leaf": "氨基酸温和洁面乳", "leafKeywords": ["洁面乳","氨基酸","温和"] },
@@ -166,7 +166,7 @@ Full field contract: `references/suite-schema.md`. A complete worked example: `a
 - `references/shot-playbook.md` — per-shot purpose, composition, camera, lighting, background, occupancy, and prompt recipe.
 - `references/prompt-contract.md` — GPT-Image-2 prompt iron rules, Campaign Style Lock, multi-angle & rhythm rules, anti-AI-slop.
 - `references/de-identification.md` — what must be stripped from the source, and the audit.
-- `references/suite-schema.md` — the suite JSON schema (v1) and EcomGen mapping notes.
+- `references/suite-schema.md` — the suite JSON schema (v1) and VisionForge mapping notes.
 - `references/quality-checklist.md` — P0/P1/P2 gate.
 - `assets/analysis-worksheet.md` — per-image analysis worksheet.
 - `assets/suite-template.example.json` — a complete example suite.

@@ -15,7 +15,7 @@ export interface ProviderConnectionDraft {
   name?: string;
 }
 
-/** 与 EcomGen 无关的 scheme 不做深链解析，避免误吞普通 URL。 */
+/** 与 VisionForge 无关的 scheme 不做深链解析，避免误吞普通 URL。 */
 const DEEP_LINK_SCHEMES = new Set(["cherrystudio", "deepchat", "aionui", "ccswitch"]);
 
 /**

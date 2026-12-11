@@ -11,7 +11,7 @@ vi.mock("@ecomgen/jobs", async (importOriginal) => {
   const connection = { duplicate: () => connection, quit: async () => { } };
   return {
     ...actual,
-    QUEUE_NAME: "ecomgen-test",
+    QUEUE_NAME: "VisionForge-test",
     createRedisConnection: () => connection,
     createJobQueue: () => ({ close: async () => { }, getJob: async () => undefined }),
     enqueue: vi.fn(async () => { }),
@@ -36,9 +36,9 @@ let storage: LocalAssetStore;
 let app: FastifyInstance;
 
 beforeEach(async () => {
-  dataDir = mkdtempSync(join(tmpdir(), "ecomgen-draft-api-"));
+  dataDir = mkdtempSync(join(tmpdir(), "VisionForge-draft-api-"));
   app = await buildApi({ dataDir, redisUrl: "redis://127.0.0.1:6399", masterKey: Buffer.alloc(32, 7).toString("base64") });
-  database = openDatabase(join(dataDir, "ecomgen.sqlite"));
+  database = openDatabase(join(dataDir, "VisionForge.sqlite"));
   repository = new EcomRepository(database);
   storage = new LocalAssetStore(dataDir);
   vi.mocked(enqueue).mockReset().mockResolvedValue(undefined);
@@ -62,7 +62,7 @@ function saveImageProvider() {
 }
 
 function multipart(fields: Record<string, string>, file?: { name: string; content: Buffer; type: string }) {
-  const boundary = "----ecomgenTestBoundary";
+  const boundary = "----VisionForgeTestBoundary";
   const parts: Buffer[] = [];
   for (const [key, value] of Object.entries(fields)) parts.push(Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="${key}"\r\n\r\n${value}\r\n`));
   if (file) parts.push(Buffer.concat([Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${file.name}"\r\nContent-Type: ${file.type}\r\n\r\n`), file.content, Buffer.from("\r\n")]));

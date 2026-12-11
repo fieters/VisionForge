@@ -1,10 +1,10 @@
 # 运行时架构与不变量
 
-本文档记录 EcomGen 当前代码库中的运行时边界、数据流与核心不变量。新增功能或调整契约前，先对照本文档和对应模块源码，再决定改动落点。
+本文档记录 VisionForge 当前代码库中的运行时边界、数据流与核心不变量。新增功能或调整契约前，先对照本文档和对应模块源码，再决定改动落点。
 
 ## 核心模型
 
-EcomGen 采用前后端分离的本地优先架构：**API 只做校验、持久化与入队；Agent 负责理解业务规则并产出最终 Prompt；Worker 只做执行、状态机推进与文件处理**。
+VisionForge 采用前后端分离的本地优先架构：**API 只做校验、持久化与入队；Agent 负责理解业务规则并产出最终 Prompt；Worker 只做执行、状态机推进与文件处理**。
 
 ```mermaid
 flowchart LR
@@ -113,7 +113,7 @@ flowchart LR
 
 ### 新增电商图片模板
 
-1. 在 `packages/ecom-skill/src/templates/` 新增模板 JSON，运行 `pnpm --filter @ecomgen/ecom-skill gen:templates` 更新静态 manifest。
+1. 在 `packages/ecom-skill/src/templates/` 新增模板 JSON，运行 `pnpm --filter @visionforge/ecom-skill gen:templates` 更新静态 manifest。
 2. 在 `packages/ecom-skill/src/catalog.ts` 补充执行画像与默认尺寸。
 3. 确认 `read_ecom_template` 能返回该模板的结构化规范，并补充解析测试。
 4. 不要在 Worker 中为新模板增加 Prompt 拼接分支。
@@ -138,7 +138,7 @@ flowchart LR
 
 ```bash
 pnpm gen:openapi
-pnpm --filter @ecomgen/web gen:api
+pnpm --filter @visionforge/web gen:api
 pnpm verify-contracts
 ```
 

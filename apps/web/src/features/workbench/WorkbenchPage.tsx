@@ -14,6 +14,9 @@ import { ResultsWorkspace } from "./ResultsWorkspace";
 import { AssetsStage } from "./AssetsStage";
 import { SetupPanel } from "./SetupPanel";
 import { StoryboardStage } from "./StoryboardStage";
+import { ProductifyStage } from "./ProductifyStage";
+import { StyleShotStage } from "./StyleShotStage";
+import { PromptReviewStage } from "./PromptReviewStage";
 import styles from "./workbench.module.css";
 
 export function WorkbenchPage() {
@@ -132,7 +135,18 @@ export function WorkbenchPage() {
               <AssetsStage detail={detail} compact={false} />
             </div>
           ) : null}
-          {view === "storyboard" ? <StoryboardStage detail={detail} onGenerated={() => setView("results")} /> : null}
+          {view === "productify" ? (
+            <ProductifyStage detail={detail} onDone={() => setView("storyboard")} />
+          ) : null}
+          {view === "storyboard" ? (
+            <StoryboardStage detail={detail} onGenerated={() => setView("style-shot")} />
+          ) : null}
+          {view === "style-shot" ? (
+            <StyleShotStage detail={detail} onStyleApproved={() => setView("prompt-review")} />
+          ) : null}
+          {view === "prompt-review" ? (
+            <PromptReviewStage detail={detail} onDispatched={() => setView("results")} />
+          ) : null}
           {view === "results" ? <ResultsWorkspace detail={detail} /> : null}
         </main>
       </div>

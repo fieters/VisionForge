@@ -1,18 +1,18 @@
-# EcomGen
+# VisionForge
 
 [简体中文](./README.md) | English
 
-EcomGen is a local-first AI visual workbench for individual e-commerce sellers. It organizes product facts, product-truth assets, target markets, and platform constraints into an editable storyboard, then runs background workers to generate, edit, layer, and export complete image suites (ZIP / PSD). It also includes Suite Forge, a Model Library, and a POD Pattern Studio.
+VisionForge is a local-first AI visual workbench for individual e-commerce sellers. It organizes product facts, product-truth assets, target markets, and platform constraints into an editable storyboard, then runs background workers to generate, edit, layer, and export complete image suites (ZIP / PSD). It also includes Suite Forge, a Model Library, and a POD Pattern Studio.
 
 ## Workbench preview
 
 | Project gallery | Product setup |
 | --- | --- |
-| ![EcomGen project gallery](./docs/assets/ecomgen-home-overview.png) | ![EcomGen product setup](./docs/assets/ecomgen-project-setup.png) |
+| ![VisionForge project gallery](./docs/assets/VisionForge-home-overview.png) | ![VisionForge product setup](./docs/assets/VisionForge-project-setup.png) |
 
 | Storyboard review | Generation results |
 | --- | --- |
-| ![EcomGen storyboard review](./docs/assets/ecomgen-storyboard-selection.png) | ![EcomGen generation results](./docs/assets/ecomgen-generation-results.png) |
+| ![VisionForge storyboard review](./docs/assets/VisionForge-storyboard-selection.png) | ![VisionForge generation results](./docs/assets/VisionForge-generation-results.png) |
 
 ## Features
 
@@ -69,7 +69,7 @@ cp .env.example .env
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-2. Set `ECOMGEN_MASTER_KEY` in `.env` (never commit `.env`), then start the stack:
+2. Set `VisionForge_MASTER_KEY` in `.env` (never commit `.env`), then start the stack:
 
 ```bash
 docker compose up -d --build
@@ -94,7 +94,7 @@ pnpm install
 cp .env.example .env
 ```
 
-Generate `ECOMGEN_MASTER_KEY` as shown above and add it to `.env`. By default, data is stored in `./data` and Redis connects at `redis://127.0.0.1:6379`.
+Generate `VisionForge_MASTER_KEY` as shown above and add it to `.env`. By default, data is stored in `./data` and Redis connects at `redis://127.0.0.1:6379`.
 
 2. Start services (with Redis running):
 
@@ -106,11 +106,11 @@ Or run each process in its own terminal:
 
 ```bash
 pnpm dev:api       # http://127.0.0.1:8787
-pnpm dev:worker    # prints "ecomgen worker ready" when ready
+pnpm dev:worker    # prints "VisionForge worker ready" when ready
 pnpm dev:web       # Vite dev server, usually http://127.0.0.1:5173
 ```
 
-> **Separate frontend deployment**: `VITE_API_BASE_URL` is a **build-time** variable. Set it to a browser-reachable API URL (e.g. `https://api.example.com/api/v1`) before running `pnpm --filter @ecomgen/web build`, and configure `ECOMGEN_CORS_ORIGINS` on the API. Same-origin setups (Docker Compose or local Vite proxy) do not need either setting.
+> **Separate frontend deployment**: `VITE_API_BASE_URL` is a **build-time** variable. Set it to a browser-reachable API URL (e.g. `https://api.example.com/api/v1`) before running `pnpm --filter @visionforge/web build`, and configure `VisionForge_CORS_ORIGINS` on the API. Same-origin setups (Docker Compose or local Vite proxy) do not need either setting.
 
 ### Provider configuration notes
 

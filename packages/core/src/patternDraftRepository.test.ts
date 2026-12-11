@@ -9,9 +9,9 @@ import { EcomRepository } from "./repository.js";
 const directories: string[] = [];
 const databases: Array<ReturnType<typeof openDatabase>> = [];
 function testRepository(): EcomRepository {
-  const directory = mkdtempSync(join(tmpdir(), "ecomgen-draft-"));
+  const directory = mkdtempSync(join(tmpdir(), "VisionForge-draft-"));
   directories.push(directory);
-  const database = openDatabase(join(directory, "ecomgen.sqlite"));
+  const database = openDatabase(join(directory, "VisionForge.sqlite"));
   databases.push(database);
   return new EcomRepository(database);
 }

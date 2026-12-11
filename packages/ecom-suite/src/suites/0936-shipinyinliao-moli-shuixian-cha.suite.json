@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "kind": "ecomgen.suite",
+  "kind": "VisionForge.suite",
   "id": "suite-shipinyinliao-moli-shuixian-cha",
   "name": "水线冷雾茉莉花茶冲泡款",
   "category": { "l1": "食品饮料", "l2": "冲调", "leaf": "干燥茉莉花蕾整朵冲泡茶叶", "leafKeywords": ["茉莉花茶","干燥花蕾","整朵带蒂","冷泡冲泡","花草茶","无标玻璃罐装"] },

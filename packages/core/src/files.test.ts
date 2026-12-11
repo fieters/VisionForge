@@ -7,7 +7,7 @@ import { LocalAssetStore } from "./files.js";
 
 describe("LocalAssetStore", () => {
   it("为同一幂等键复用输出路径并覆盖孤儿文件", async () => {
-    const directory = mkdtempSync(join(tmpdir(), "ecomgen-idempotent-output-"));
+    const directory = mkdtempSync(join(tmpdir(), "VisionForge-idempotent-output-"));
     try {
       const store = new LocalAssetStore(directory);
       await store.initialize();
@@ -21,7 +21,7 @@ describe("LocalAssetStore", () => {
   });
 
   it("永久删除目标项目的全部本地产物且不影响其他项目", async () => {
-    const directory = mkdtempSync(join(tmpdir(), "ecomgen-project-files-"));
+    const directory = mkdtempSync(join(tmpdir(), "VisionForge-project-files-"));
     try {
       const store = new LocalAssetStore(directory);
       await store.initialize();
@@ -48,7 +48,7 @@ describe("LocalAssetStore", () => {
 
   // 回归保护：projectId 直接拼路径，穿越形态会把 rm 的删除目标移出数据目录
   it.each(["../", "..\\escape", "a/b", "a\\b", "..", "", "C:\\Windows"])("拒绝路径穿越形态的项目 ID：%j", async (projectId) => {
-    const directory = mkdtempSync(join(tmpdir(), "ecomgen-project-files-"));
+    const directory = mkdtempSync(join(tmpdir(), "VisionForge-project-files-"));
     try {
       const store = new LocalAssetStore(directory);
       await store.initialize();
@@ -61,7 +61,7 @@ describe("LocalAssetStore", () => {
   });
 
   it("永久删除模特的参考脸与全部定妆照且不影响其他模特", async () => {
-    const directory = mkdtempSync(join(tmpdir(), "ecomgen-model-files-"));
+    const directory = mkdtempSync(join(tmpdir(), "VisionForge-model-files-"));
     try {
       const store = new LocalAssetStore(directory);
       await store.initialize();
@@ -83,7 +83,7 @@ describe("LocalAssetStore", () => {
 
   // 回归保护：modelId 与 projectId 一样直接拼路径，穿越形态会把 rm 的删除目标移出数据目录
   it.each(["../", "..\\escape", "a/b", "a\\b", "..", "", "C:\\Windows"])("拒绝路径穿越形态的模特 ID：%j", async (modelId) => {
-    const directory = mkdtempSync(join(tmpdir(), "ecomgen-model-files-"));
+    const directory = mkdtempSync(join(tmpdir(), "VisionForge-model-files-"));
     try {
       const store = new LocalAssetStore(directory);
       await store.initialize();

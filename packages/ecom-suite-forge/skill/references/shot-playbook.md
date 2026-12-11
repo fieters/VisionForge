@@ -170,7 +170,7 @@ Use to pick `aspectRatio`/`resolution` and background/text rules. **Verify uncon
 | Taobao / Tmall | 800×800 main, ≥1 白底图; mobile vertical 2:3 (800×1200); detail width 750/790px | 白底图: single subject, fills frame, no logo/text/model; slices 960–1100px, each ≤500KB |
 | Shein / Temu / TikTok Shop | commonly 1:1 white-background main | **unverified here — confirm before relying on numbers** |
 
-Aspect ratios must be one of EcomGen's enum values: `AUTO, 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9`. Resolution ∈ `1K, 2K, 4K`.
+Aspect ratios must be one of VisionForge's enum values: `AUTO, 1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9`. Resolution ∈ `1K, 2K, 4K`.
 
 ---
 

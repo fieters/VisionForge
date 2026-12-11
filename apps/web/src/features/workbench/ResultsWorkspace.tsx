@@ -1,5 +1,5 @@
 import { App, Button, Checkbox, Modal, Radio, Select, Tooltip } from "antd";
-import { ChevronDown, ChevronUp, Download, X } from "lucide-react";
+import { ChevronDown, ChevronUp, Download, RotateCcw, X } from "lucide-react";
 import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 
 import { exportDownloadUrl, type Output, type ProjectDetail } from "../../api/adapters/projectDetail";
@@ -14,6 +14,7 @@ import { jobErrorText } from "../../lib/jobError";
 import { itemDisplayName } from "../../lib/itemName";
 import { useTemplateNames } from "../../api/hooks/useTemplates";
 import { ReviewStage } from "./ReviewStage";
+import { PhoneMockupModal } from "./PhoneMockupModal";
 import styles from "./workbench.module.css";
 
 /** 长图宽度档位：值即 LongImageExportConfig.targetWidth。 */
@@ -35,6 +36,9 @@ export function ResultsWorkspace({
   const createExport = useCreateExportJob(detail.id);
   const [activeExportId, setActiveExportId] = useState<string | undefined>(undefined);
   const [selectedOutputIds, setSelectedOutputIds] = useState<string[]>([]);
+  // VisionForge V1: 手机样机预览
+  const [mockupOpen, setMockupOpen] = useState(false);
+  const [mockupOutput, setMockupOutput] = useState<Output | null>(null);
   // 导出方式与长图选项在弹窗内选择，确认后随请求一次性提交
   const [exportOpen, setExportOpen] = useState(false);
   const [exportMode, setExportMode] = useState<"zip" | "longImage">("zip");
@@ -248,6 +252,31 @@ export function ResultsWorkspace({
       <div className={styles.resultsToolbar}>
         <Button size="small" onClick={() => setSelectedOutputIds(detail.outputs.map((output) => output.id))} disabled={detail.outputs.length === 0}>全选图片</Button>
         <Button size="small" onClick={() => setSelectedOutputIds([])} disabled={selectedOutputIds.length === 0}>清空选择</Button>
+        {failed.length > 0 ? (
+          <Tooltip title={`批量重试 ${failed.length} 张失败的分镜（VisionForge V1）`}>
+            <Button
+              size="small"
+              icon={<RotateCcw size={14} />}
+              onClick={() => {
+                Modal.confirm({
+                  title: `批量重试 ${failed.length} 张失败的分镜？`,
+                  content: "每张失败的分镜会独立派发一个新的 GENERATE 任务，不影响其他已完成或进行中的分镜。",
+                  okText: "开始批量重试",
+                  onOk: async () => {
+                    for (const job of failed) {
+                      if (job.retryable) {
+                        await retryJob.mutateAsync(job.id);
+                      }
+                    }
+                    notification.success({ title: `已派发 ${failed.filter((j) => j.retryable).length} 张重试任务` });
+                  },
+                });
+              }}
+            >
+              重试全部失败 ({failed.length})
+            </Button>
+          </Tooltip>
+        ) : null}
         {packing ? <span className={styles.hint}>打包中…</span> : null}
         {readyUrl ? (
           <a className={styles.downloadLink} href={readyUrl}>
@@ -269,6 +298,10 @@ export function ResultsWorkspace({
         detail={detail}
         selectedOutputIds={selectedOutputIds}
         onSelectionChange={setSelectedOutputIds}
+        onMockupClick={(output) => {
+          setMockupOutput(output);
+          setMockupOpen(true);
+        }}
         onRetryItem={(itemId, generationConfig, generationBatchId) => {
           void generate.mutateAsync({ storyboardItemIds: [itemId], revision: "retry", generationBatchId, generationConfig }).catch((error: unknown) => {
             notification.error({ title: "重新生成失败", description: errorText(error) });
@@ -401,6 +434,12 @@ export function ResultsWorkspace({
           ) : null}
         </div>
       </Modal>
+      {/* VisionForge V1: 手机样机预览 */}
+      <PhoneMockupModal
+        open={mockupOpen}
+        output={mockupOutput}
+        onClose={() => setMockupOpen(false)}
+      />
     </div>
   );
 }

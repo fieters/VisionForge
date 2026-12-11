@@ -790,9 +790,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
   gap: 12px;
-  /* 离屏跳过渲染（文档 10）；占位尺寸防 CLS */
-  content-visibility: auto;
-  contain-intrinsic-size: auto 480px;
 }
 
 .setupPreview :global(.ant-upload-wrapper) {
@@ -2278,14 +2275,14 @@
 }
 
 /* antd 预览层的翻页按钮默认贴视口两缘（各 8px），窄图两侧会空出几百像素。
-   ReviewStage 在预览打开后把图片半宽写进 --ecomgen-preview-image-half，按钮据此贴到图片两侧；
+   ReviewStage 在预览打开后把图片半宽写进 --VisionForge-preview-image-half，按钮据此贴到图片两侧；
    变量缺失时按 40vw 估算，仍比贴边近得多。 */
 :global(.ant-image-preview-switch-prev) {
-  inset-inline-start: max(8px, calc(50% - var(--ecomgen-preview-image-half, 40vw) - 58px)) !important;
+  inset-inline-start: max(8px, calc(50% - var(--VisionForge-preview-image-half, 40vw) - 58px)) !important;
 }
 
 :global(.ant-image-preview-switch-next) {
-  inset-inline-end: max(8px, calc(50% - var(--ecomgen-preview-image-half, 40vw) - 58px)) !important;
+  inset-inline-end: max(8px, calc(50% - var(--VisionForge-preview-image-half, 40vw) - 58px)) !important;
 }
 
 /* 翻页按钮视觉：antd 默认是 39px 半透明圆钮 + 细箭头，压在图片和灰色薄雾上都不够醒目。

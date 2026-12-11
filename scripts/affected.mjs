@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const ROOT_PACKAGE_NAME = "ecomgen";
+const ROOT_PACKAGE_NAME = "VisionForge";
 
 /** 影响面无法从依赖图推导的根级共享配置：改动其一即升级为全量。 */
 const SHARED_ROOT_PATTERNS = [
@@ -84,9 +84,9 @@ function fail(message) {
  */
 const SAFE_REF = /^[A-Za-z0-9._/~^-]+$/;
 
-/** 基线按 ECOMGEN_BASE_REF → origin/main → main 依次探测，全部不可达时显式报错。 */
+/** 基线按 VisionForge_BASE_REF → origin/main → main 依次探测，全部不可达时显式报错。 */
 function resolveBaseRef() {
-  const candidates = [process.env.ECOMGEN_BASE_REF, "origin/main", "main"].filter(Boolean);
+  const candidates = [process.env.VisionForge_BASE_REF, "origin/main", "main"].filter(Boolean);
   for (const ref of candidates) {
     if (!SAFE_REF.test(ref)) fail(`基线 ref 含非法字符：${ref}`);
     try {
@@ -96,7 +96,7 @@ function resolveBaseRef() {
       // 探测下一个候选；不可达的基线会让 pnpm 静默改变选择结果，不能容忍。
     }
   }
-  return fail(`无法解析基线 ref（已尝试 ${candidates.join("、")}），可用 ECOMGEN_BASE_REF 显式指定`);
+  return fail(`无法解析基线 ref（已尝试 ${candidates.join("、")}），可用 VisionForge_BASE_REF 显式指定`);
 }
 
 function changedFiles(ref) {

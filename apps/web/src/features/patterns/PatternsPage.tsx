@@ -58,8 +58,8 @@ interface ActiveJob {
   title: string;
 }
 
-const ACTIVE_JOBS_KEY = "ecomgen.patterns.activeJobs";
-const FILTERS_KEY = "ecomgen.patterns.filters";
+const ACTIVE_JOBS_KEY = "VisionForge.patterns.activeJobs";
+const FILTERS_KEY = "VisionForge.patterns.filters";
 
 function loadActiveJobs(): ActiveJob[] {
   try {
@@ -810,7 +810,7 @@ function ExtractDialog({
   // 花型工坊是全局页，没有项目级分割配置可继承；localStorage 的最近选择就是默认值。
   useEffect(() => {
     if (modelKey || segmentationOptions.length === 0) return;
-    setModelKey(window.localStorage.getItem("ecomgen.patterns.segmentation") ?? segmentationOptions[0]!.value);
+    setModelKey(window.localStorage.getItem("VisionForge.patterns.segmentation") ?? segmentationOptions[0]!.value);
   }, [modelKey, segmentationOptions]);
 
   // Provider 列表加载完成前按"支持透明底"处理：加载窗口里的"不知道"不等于"不支持"，
@@ -910,14 +910,14 @@ function ExtractDialog({
           value={modelKey}
           onChange={(key) => {
             setModelKey(key);
-            window.localStorage.setItem("ecomgen.patterns.segmentation", key);
+            window.localStorage.setItem("VisionForge.patterns.segmentation", key);
           }}
           options={segmentationOptions.map((option) => ({ value: option.value, label: option.label }))}
         />
       ) : (
         <>
           <div style={{ marginTop: 12 }}>
-            <ImageModelSelect value={imageModelKey} onChange={setImageModelKey} storageKey="ecomgen.patterns.extractImage" label="生图模型" />
+            <ImageModelSelect value={imageModelKey} onChange={setImageModelKey} storageKey="VisionForge.patterns.extractImage" label="生图模型" />
           </div>
           <div style={{ marginTop: 12 }}>
             <BackgroundModeSelect

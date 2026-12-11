@@ -50,7 +50,7 @@ export function AppTopbar({ current, brand, leftExtra, center, settingsOpen, onS
         {brand ?? (
           <Link to="/" className={styles.brand}>
             <Aperture size={20} strokeWidth={1.75} aria-hidden />
-            <span className={styles.brandName}>EcomGen</span>
+            <span className={styles.brandName}>VisionForge</span>
           </Link>
         )}
         {leftExtra}

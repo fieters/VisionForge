@@ -1,18 +1,18 @@
-# EcomGen
+# VisionForge
 
 简体中文 | [English](./README.en.md)
 
-EcomGen 是一款面向个人卖家的本地优先电商 AI 视觉工作台。它把商品事实、真值素材、目标市场和平台规范整理成可审核、可编辑的分镜，通过后台 Worker 调用生图与分割模型，完成从分镜规划、批量生图、局部编辑、AI 分层到 ZIP/PSD 导出的完整流程；同时内置套图工坊、模特库与 POD 花型工坊。
+VisionForge 是一款面向个人卖家的本地优先电商 AI 视觉工作台。它把商品事实、真值素材、目标市场和平台规范整理成可审核、可编辑的分镜，通过后台 Worker 调用生图与分割模型，完成从分镜规划、批量生图、局部编辑、AI 分层到 ZIP/PSD 导出的完整流程；同时内置套图工坊、模特库与 POD 花型工坊。
 
 ## 工作台预览
 
 | 项目入口 | 商品配置 |
 | --- | --- |
-| ![EcomGen 项目入口](./docs/assets/ecomgen-home-overview.png) | ![EcomGen 商品配置](./docs/assets/ecomgen-project-setup.png) |
+| ![VisionForge 项目入口](./docs/assets/VisionForge-home-overview.png) | ![VisionForge 商品配置](./docs/assets/VisionForge-project-setup.png) |
 
 | 分镜确认 | 生成结果 |
 | --- | --- |
-| ![EcomGen 分镜确认](./docs/assets/ecomgen-storyboard-selection.png) | ![EcomGen 生成结果](./docs/assets/ecomgen-generation-results.png) |
+| ![VisionForge 分镜确认](./docs/assets/VisionForge-storyboard-selection.png) | ![VisionForge 生成结果](./docs/assets/VisionForge-generation-results.png) |
 
 ## 核心能力
 
@@ -69,7 +69,7 @@ cp .env.example .env
 node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
 ```
 
-2. 将输出填入 `.env` 中的 `ECOMGEN_MASTER_KEY`（不要提交 `.env`），然后启动：
+2. 将输出填入 `.env` 中的 `VisionForge_MASTER_KEY`（不要提交 `.env`），然后启动：
 
 ```bash
 docker compose up -d --build
@@ -94,7 +94,7 @@ pnpm install
 cp .env.example .env
 ```
 
-按上文方法生成 `ECOMGEN_MASTER_KEY` 写入 `.env`。默认数据目录为 `./data`，Redis 地址为 `redis://127.0.0.1:6379`。
+按上文方法生成 `VisionForge_MASTER_KEY` 写入 `.env`。默认数据目录为 `./data`，Redis 地址为 `redis://127.0.0.1:6379`。
 
 2. 启动服务（先确保 Redis 已运行）：
 
@@ -106,11 +106,11 @@ pnpm dev
 
 ```bash
 pnpm dev:api       # http://127.0.0.1:8787
-pnpm dev:worker    # 就绪后输出 "ecomgen worker ready"
+pnpm dev:worker    # 就绪后输出 "VisionForge worker ready"
 pnpm dev:web       # Vite 开发服务器，通常为 http://127.0.0.1:5173
 ```
 
-> **前后端分离部署提示**：若单独托管前端，`VITE_API_BASE_URL` 是**构建期**变量，需在 `pnpm --filter @ecomgen/web build` 前设为浏览器可达的 API 地址（如 `https://api.example.com/api/v1`），同时在后端设置 `ECOMGEN_CORS_ORIGINS` 白名单。同源托管（Docker Compose 或本地 Vite 代理）无需设置。
+> **前后端分离部署提示**：若单独托管前端，`VITE_API_BASE_URL` 是**构建期**变量，需在 `pnpm --filter @visionforge/web build` 前设为浏览器可达的 API 地址（如 `https://api.example.com/api/v1`），同时在后端设置 `VisionForge_CORS_ORIGINS` 白名单。同源托管（Docker Compose 或本地 Vite 代理）无需设置。
 
 ### Provider 配置要点
 

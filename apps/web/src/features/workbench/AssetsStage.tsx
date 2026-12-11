@@ -1,4 +1,4 @@
-import { App, Image, Popconfirm } from "antd";
+import { App, Image, Modal } from "antd";
 import { LibraryBig, Palette, Package, ShieldCheck, Trash2, Upload as UploadIcon, type LucideIcon } from "lucide-react";
 import { useEffect, useMemo, useState, type ChangeEvent } from "react";
 
@@ -174,6 +174,15 @@ function AssetCard({
   onDelete: () => void;
 }) {
   const kind = kindForRole(asset.role);
+  const confirmDelete = () => {
+    Modal.confirm({
+      title: "删除这张素材？",
+      okText: "删除",
+      cancelText: "取消",
+      okButtonProps: { danger: true },
+      onOk: onDelete,
+    });
+  };
   return (
     <article className={styles.assetCard}>
       <div className={styles.thumbWrap}>
@@ -186,15 +195,14 @@ function AssetCard({
         {showShield ? (
           <ShieldCheck className={styles.shield} size={16} strokeWidth={1.75} aria-label="像素保护素材" />
         ) : null}
-        <Popconfirm title="删除这张素材？" okText="删除" cancelText="取消" onConfirm={onDelete}>
-          <button
-            type="button"
-            className={styles.assetDelete}
-            aria-label={`删除素材 ${USER_ASSET_KIND_META[kind].label}`}
-          >
-            <Trash2 size={14} strokeWidth={1.75} aria-hidden />
-          </button>
-        </Popconfirm>
+        <button
+          type="button"
+          className={styles.assetDelete}
+          aria-label={`删除素材 ${USER_ASSET_KIND_META[kind].label}`}
+          onClick={confirmDelete}
+        >
+          <Trash2 size={14} strokeWidth={1.75} aria-hidden />
+        </button>
       </div>
       <div className={styles.assetMeta}>
         <span className={styles.assetRole}>{USER_ASSET_KIND_META[kind].label}</span>

@@ -65,6 +65,26 @@ export function StoryboardStage({
     });
   };
 
+  /** VisionForge V1: 只确认分镜，不生成图片。确认后自动跳到 style-shot 预检。 */
+  const onConfirmOnly = async () => {
+    if (!storyboard) return;
+    try {
+      if (!locked) {
+        await confirm.mutateAsync(storyboard.version);
+        notification.success({ title: "分镜已确认，进入风格预检" });
+      }
+      onGenerated?.();
+    } catch (error) {
+      if (isApiError(error) && error.code === "CONFLICT") {
+        notification.error({ title: "分镜已被其他操作更新" });
+        void board.refetch();
+        return;
+      }
+      notification.error({ title: "确认失败", description: errorText(error) });
+    }
+  };
+
+  /** 旧快捷路径：确认分镜 + 直接派发整套生图（跳过 style-shot / prompt-review）。 */
   const onConfirmAndGenerate = async (itemIds: string[]) => {
     if (!storyboard || itemIds.length === 0) return;
     try {
@@ -134,14 +154,19 @@ export function StoryboardStage({
           <Button className={styles.selectAllAction} onClick={() => setSelectedIds(allSelected ? [] : items.map((item) => item.id))}>
             {allSelected ? "取消全选" : "全选"}
           </Button>
+          {locked ? null : (
+            <Button onClick={() => void onConfirmOnly()} loading={confirm.isPending}>
+              确认分镜 → 风格预检
+            </Button>
+          )}
           <Button
             type="primary"
             className={styles.selectedGenerateAction}
             loading={confirm.isPending || generate.isPending}
-            disabled={!storyboard || selectedItems.length === 0}
+            disabled={selectedItems.length === 0}
             onClick={() => void onConfirmAndGenerate(selectedItems.map((item) => item.id))}
           >
-            确认并生成
+            {locked ? "重新生成所选" : "确认并整套生图"}
           </Button>
         </div>
       </div>

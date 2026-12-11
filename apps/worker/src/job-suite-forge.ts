@@ -61,7 +61,7 @@ export async function executeSuiteForge(ctx: WorkerContext, job: JobRecord): Pro
     jobId: job.id,
     payload: {
       schemaVersion: 1,
-      kind: "ecomgen.suite",
+      kind: "VisionForge.suite",
       id: normalized.id,
       name: normalized.name,
       description: normalized.description,

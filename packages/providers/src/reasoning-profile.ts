@@ -29,9 +29,9 @@ export function resolveReasoningProfile(profile: ReasoningProtocolProfile): Open
 }
 
 // 部分中转站（如 NewAPI 前置 WAF）会按 User-Agent 拦截 openai SDK 的默认UA
-const PROVIDER_USER_AGENT = "EcomGen/1.0";
+const PROVIDER_USER_AGENT = "VisionForge/1.0";
 
-export function buildReasoningModel(input: ReasoningModelInput): Model<"openai-completions" | "openai-responses"> & { ecomgenSupportsStructuredOutput: boolean } {
+export function buildReasoningModel(input: ReasoningModelInput): Model<"openai-completions" | "openai-responses"> & { VisionForgeSupportsStructuredOutput: boolean } {
   const api = input.protocol === "openai_responses" ? "openai-responses" : "openai-completions";
   return {
     id: input.modelId,
@@ -50,7 +50,7 @@ export function buildReasoningModel(input: ReasoningModelInput): Model<"openai-c
     compat: resolveReasoningProfile(input.protocol),
     // 是否注入 response_format 由模型能力声明决定；DeepSeek/DashScope/GLM 等只认
     // json_object 的上游在 withStructuredOutput 里按模型家族降级，不按协议硬禁用。
-    ecomgenSupportsStructuredOutput: input.supportsStructuredOutput === true,
+    VisionForgeSupportsStructuredOutput: input.supportsStructuredOutput === true,
   };
 }
 

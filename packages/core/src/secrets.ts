@@ -8,7 +8,7 @@ export class SecretBox {
   public constructor(base64Key: string) {
     this.key = Buffer.from(base64Key, "base64");
     if (this.key.length !== 32) {
-      throw new Error("ECOMGEN_ENCRYPTION_KEY must decode to exactly 32 bytes");
+      throw new Error("VisionForge_ENCRYPTION_KEY must decode to exactly 32 bytes");
     }
   }
 

@@ -360,4 +360,110 @@ export function registerProjectRoutes(app: FastifyInstance, ctx: ApiContext): vo
     await enqueueOrMarkFailed(job, "copywrite");
     return reply.code(202).send(job);
   });
+
+  // ─── VisionForge V1 新路由：PRODUCTIFY 商品事实反推 ───
+  app.post("/api/v1/projects/:projectId/productify", async (request, reply) => {
+    const projectId = parameter(request, "projectId");
+    const project = repository.getProject(projectId);
+    if (!project) missing("project", projectId);
+    const productImages = repository.listAssets(projectId).filter((asset) => asset.role === "PRODUCT_TRUTH" && asset.mimeType.startsWith("image/"));
+    if (productImages.length === 0) throw new ApiError(400, "VALIDATION_ERROR", "AI 反推需要至少一张商品图");
+    verifyModel(repository, project.reasoningProviderId, project.reasoningModelId, "reasoning");
+    const input = {
+      intent: "PRODUCTIFY" as const,
+      regenerationKey: `productify:${projectId}`,
+    };
+    const fingerprint = requestFingerprint({ type: "PLAN", projectId, input, idempotencyKey: request.headers["idempotency-key"] ?? null });
+    const existing = repository.findJobByFingerprint(projectId, fingerprint);
+    if (existing) return reply.code(existing.status === "SUCCEEDED" ? 200 : 202).send(existing);
+    const job = repository.createJob({
+      id: randomUUID(), projectId, storyboardItemId: null, type: "PLAN", input, requestFingerprint: fingerprint,
+      providerId: project.reasoningProviderId, modelId: project.reasoningModelId, estimatedCost: { status: "UNKNOWN", unit: "provider-defined" },
+    });
+    await enqueueOrMarkFailed(job, "plan");
+    return reply.code(202).send(job);
+  });
+
+  // ─── VisionForge V1 新路由：STYLE_SHOT 风格样图 ───
+  app.post("/api/v1/projects/:projectId/style-shot", async (request, reply) => {
+    const projectId = parameter(request, "projectId");
+    const project = repository.getProject(projectId);
+    if (!project) missing("project", projectId);
+    const items = repository.listStoryboardItems(projectId);
+    if (items.length === 0) throw new ApiError(400, "VALIDATION_ERROR", "请先完成分镜规划");
+    const hasHero = items.some((i) => i.shotRole === "HERO");
+    const hasDetail = items.some((i) => i.shotRole === "DETAIL");
+    if (!hasHero || !hasDetail) throw new ApiError(400, "VALIDATION_ERROR", "分镜需要至少一张 HERO 和一张 DETAIL");
+
+    const heroItem = items.find((i) => i.shotRole === "HERO")!;
+    const detailItem = items.find((i) => i.shotRole === "DETAIL")!;
+
+    const verifyImageModel = (providerId: string | null, modelId: string | null) => {
+      if (!providerId || !modelId) throw new ApiError(400, "VALIDATION_ERROR", "项目未配置生图模型");
+      const provider = repository.getProvider(providerId);
+      if (!provider) throw new ApiError(400, "VALIDATION_ERROR", "生图 Provider 不存在");
+      const model = provider.models.find((m) => m.id === modelId);
+      if (!model) throw new ApiError(400, "VALIDATION_ERROR", "生图模型不存在");
+    };
+    verifyImageModel(project.imageProviderId, project.imageModelId);
+
+    const jobs: Awaited<ReturnType<typeof repository.createJob>>[] = [];
+    for (const item of [heroItem, detailItem]) {
+      const input = {
+        mode: "DIRECT",
+        instructions: item.promptInstruction,
+        size: project.imageAspectRatio ?? "SQUARE",
+        quality: "low" as const,
+        count: 1,
+        style: null,
+        referenceIds: item.referencedAssets ?? [],
+        styleShot: true,
+      };
+      const job = repository.createJob({
+        id: randomUUID(), projectId, storyboardItemId: item.id, type: "GENERATE", input,
+        providerId: project.imageProviderId, modelId: project.imageModelId,
+        estimatedCost: { status: "UNKNOWN", unit: "provider-defined" },
+      });
+      jobs.push(job);
+      await enqueueOrMarkFailed(job, "generate");
+    }
+    return reply.code(202).send({ styleShotJobs: jobs.map((j) => j.id) });
+  });
+
+  // ─── VisionForge V1 新路由：Prompt 批量确认 ───
+  app.post("/api/v1/projects/:projectId/prompt-confirm", async (request, reply) => {
+    const projectId = parameter(request, "projectId");
+    const project = repository.getProject(projectId);
+    if (!project) missing("project", projectId);
+    repository.confirmStoryboard(projectId);
+    const items = repository.listStoryboardItems(projectId);
+    if (items.length === 0) throw new ApiError(400, "VALIDATION_ERROR", "没有分镜");
+
+    const verifyImageModel = (providerId: string | null, modelId: string | null) => {
+      if (!providerId || !modelId) throw new ApiError(400, "VALIDATION_ERROR", "项目未配置生图模型");
+    };
+    verifyImageModel(project.imageProviderId, project.imageModelId);
+
+    const dispatched: string[] = [];
+    for (const item of items) {
+      if (!item.promptInstruction?.trim()) continue;
+      const input = {
+        mode: "DIRECT",
+        instructions: item.promptInstruction,
+        size: project.imageAspectRatio ?? "SQUARE",
+        quality: "auto" as const,
+        count: 1,
+        style: null,
+        referenceIds: item.referencedAssets ?? [],
+      };
+      const job = repository.createJob({
+        id: randomUUID(), projectId, storyboardItemId: item.id, type: "GENERATE", input,
+        providerId: project.imageProviderId, modelId: project.imageModelId,
+        estimatedCost: { status: "UNKNOWN", unit: "provider-defined" },
+      });
+      dispatched.push(job.id);
+      await enqueueOrMarkFailed(job, "generate");
+    }
+    return reply.code(202).send({ dispatched });
+  });
 }

@@ -19,10 +19,10 @@ const plan = { campaignStyleLock: "fixed deep green #1A3A2E and clean off-white 
 // 自定义模板场景：模型按 payload.userTemplates 中注入的 custom_prompt 撰写最终 Prompt；customTemplateId 在运行时由 API 生成后回填
 let customTemplateId = "";
 const customPlan = () => ({ campaignStyleLock: "warm festive gift box ecommerce system", items: [{ assetType: customTemplateId, displayName: "礼盒丝绒氛围图", shotRole: "SCENE", templateVariant: null, candidateCount: 1, referencedAssets: [], mode: "CREATIVE", promptInstruction: "Create a warm festive e-commerce gift box scene with soft window light, triangular composition, rich red velvet accents and a festive ribbon close-up. Preserve exact product identity: shape, silhouette, colors, materials, logo and label placement, and proportions; do not redesign the product. No readable text, watermarks, or invented product details.", factClaims: [], riskFlags: [], sortOrder: 0 }] });
-// 套图反推 mock：EcomGen 输出契约（system prompt 尾部）作为唯一 marker，返回一份可被 EcomSuiteFile 校验的套图 JSON。
+// 套图反推 mock：VisionForge 输出契约（system prompt 尾部）作为唯一 marker，返回一份可被 EcomSuiteFile 校验的套图 JSON。
 const forgeSuite = () => ({
   schemaVersion: 1,
-  kind: "ecomgen.suite",
+  kind: "VisionForge.suite",
   id: "suite-meizhuang-jiemianru",
   name: "净透氨基酸洁面套图",
   description: "从爆款洗面奶套图反推的通用洁面分镜模板。",
@@ -59,7 +59,7 @@ const cancellation = { hangingRequests: 0, abortedBeforeResponse: 0 };
 const hangingPlan = () => ({ campaignStyleLock: "clean off-white ecommerce system", items: [{ ...plan.items[0], mode: "CREATIVE", promptInstruction: `${plan.items[0].promptInstruction} ${hangingImagePromptMarker}` }] });
 const children = [];
 // 与 apps/worker 的启动日志配对；改动任一侧都要同步，否则这里会退化成启动超时。
-const WORKER_READY_LINE = "ecomgen worker ready";
+const WORKER_READY_LINE = "VisionForge worker ready";
 let workerReady = false;
 let mock;
 
@@ -99,8 +99,8 @@ try {
         response.end();
         return;
       }
-      // 套图反推：system prompt 尾部的 EcomGen 输出契约是最稳定的识别 marker
-      if (requestText.includes("ECOMGEN OUTPUT CONTRACT (highest priority)")) {
+      // 套图反推：system prompt 尾部的 VisionForge 输出契约是最稳定的识别 marker
+      if (requestText.includes("VisionForge OUTPUT CONTRACT (highest priority)")) {
         observed.suiteForgePrompt = requestText;
         response.writeHead(200, { "content-type": "text/event-stream", "cache-control": "no-cache" });
         response.write(`data: ${JSON.stringify({ id: "mock-suite-forge", object: "chat.completion.chunk", choices: [{ index: 0, delta: { content: JSON.stringify(forgeSuite()) }, finish_reason: null }] })}\n\n`);
@@ -225,10 +225,10 @@ try {
   const apiPort = await freePort();
   const environment = {
     ...process.env,
-    ECOMGEN_MASTER_KEY: randomBytes(32).toString("base64"),
-    ECOMGEN_DATA_DIR: dataDir,
+    VisionForge_MASTER_KEY: randomBytes(32).toString("base64"),
+    VisionForge_DATA_DIR: dataDir,
     REDIS_URL: process.env.REDIS_URL ?? "redis://127.0.0.1:6379",
-    ECOMGEN_QUEUE_NAME: `ecomgen-e2e-${Date.now()}`,
+    VisionForge_QUEUE_NAME: `VisionForge-e2e-${Date.now()}`,
     PORT: String(apiPort),
     HOST: "127.0.0.1",
     WORKER_CONCURRENCY: "1"
@@ -528,7 +528,7 @@ try {
   // SSE chunk 里，因此这里断言的是"单块也能数全"，而不是中间值。
   assert.equal(forgeDone.progressDetail.shotsGenerated, 5);
   assert.equal(forgeDone.progressDetail.shotsTarget, 5);
-  assert.match(observed.suiteForgePrompt, /ECOMGEN OUTPUT CONTRACT/);
+  assert.match(observed.suiteForgePrompt, /VisionForge OUTPUT CONTRACT/);
   const forgeResult = await requestJson(`${base}/suite-forge-jobs/${forgeJob.id}/result`, "GET");
   assert.equal(forgeResult.status, "DRAFT");
   assert.equal(forgeResult.suite.name, "净透氨基酸洁面套图");
@@ -674,7 +674,7 @@ try {
   assert.equal(packMockup.status, 200);
   assert.equal(Buffer.from(await packMockup.arrayBuffer()).subarray(1, 4).toString("binary"), "PNG");
   const packManifest = await fetch(new URL(packs.items[0].files[2].url, base));
-  assert.match(await packManifest.text(), /"kind":\s*"ecomgen\.print-pack"/);
+  assert.match(await packManifest.text(), /"kind":\s*"VisionForge\.print-pack"/);
   const packLibrary = await requestJson(`${base}/library-assets?kind=PRINT_PACK`, "GET");
   assert.equal(packLibrary.items.length, 1);
   assert.equal((await fetch(new URL(packLibrary.items[0].url, base))).status, 200);

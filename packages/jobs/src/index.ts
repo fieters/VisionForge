@@ -3,7 +3,7 @@ import { Redis } from "ioredis";
 import { randomUUID } from "node:crypto";
 import type { EventEnvelope, JobType } from "@ecomgen/contracts";
 
-export const QUEUE_NAME = process.env.ECOMGEN_QUEUE_NAME ?? "ecomgen";
+export const QUEUE_NAME = process.env.VisionForge_QUEUE_NAME ?? "VisionForge";
 export type EcomJobKind = "plan" | "copywrite" | "generate" | "export" | "edit_plan" | "edit_generate" | "layer_plan" | "layer_export" | "suite_forge" | "model_cast" | "pattern_extract" | "pattern_forge" | "pattern_derive" | "pattern_variant" | "pattern_tile_check" | "print_pack" | "pattern_draft_generate" | "pattern_draft_edit" | "pattern_draft_cutout" | "pattern_draft_process";
 export interface EcomJobPayload { jobId: string; kind: EcomJobKind; }
 
@@ -38,7 +38,7 @@ const QUEUE_KIND_BY_JOB_TYPE: Record<Exclude<JobType, "EXPORT">, EcomJobKind> = 
 export function queueKindForJobType(type: JobType): EcomJobKind {
   return type === "EXPORT" ? "export" : QUEUE_KIND_BY_JOB_TYPE[type];
 }
-export const EVENT_CHANNEL_PREFIX = "ecomgen:project-events:";
+export const EVENT_CHANNEL_PREFIX = "VisionForge:project-events:";
 
 export function createRedisConnection(redisUrl: string): Redis {
   return new Redis(redisUrl, { maxRetriesPerRequest: null });

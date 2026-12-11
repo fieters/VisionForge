@@ -17,7 +17,7 @@ function completionsModel(id: string, baseUrl: string, supportsStructuredOutput 
     contextWindow: 128_000,
     maxTokens: 16_384,
     compat: { supportsDeveloperRole: false },
-    ecomgenSupportsStructuredOutput: supportsStructuredOutput,
+    VisionForgeSupportsStructuredOutput: supportsStructuredOutput,
   } as StructuredOutputModel;
 }
 
@@ -45,6 +45,6 @@ describe("withStructuredOutput", () => {
   it("其他模型注入 strict json_schema", () => {
     const result = withStructuredOutput({ messages: [] }, completionsModel("gpt-4o", "https://api.openai.com/v1"), COPYWRITING_INSTRUCTION_SCHEMA) as { response_format: { type: string; json_schema: Record<string, unknown> } };
     expect(result.response_format.type).toBe("json_schema");
-    expect(result.response_format.json_schema).toMatchObject({ name: "ecomgen_planning_instruction", strict: true });
+    expect(result.response_format.json_schema).toMatchObject({ name: "VisionForge_planning_instruction", strict: true });
   });
 });

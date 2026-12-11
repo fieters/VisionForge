@@ -1,5 +1,5 @@
 import { App, Button, Image, InputNumber, Modal, Select } from "antd";
-import { ChevronLeft, ChevronRight, Download, Maximize2, Minus, Plus } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, Maximize2, Minus, Plus, Smartphone } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from "react";
 
 import type { Output, ProjectDetail, StoryboardItem } from "../../api/adapters/projectDetail";
@@ -29,7 +29,7 @@ function stepThrough(sequence: readonly string[], currentId: string | null, delt
 }
 
 /** 预览层图片的半宽，由 usePreviewNavOffset 写入；样式靠它把 antd 的翻页按钮贴到图片两侧。 */
-const PREVIEW_IMAGE_HALF = "--ecomgen-preview-image-half";
+const PREVIEW_IMAGE_HALF = "--VisionForge-preview-image-half";
 
 /**
  * antd 预览的翻页按钮固定在视口两缘（各 8px），窄图两侧会空出几百像素。
@@ -91,11 +91,13 @@ export function ReviewStage({
   selectedOutputIds,
   onSelectionChange,
   onRetryItem,
+  onMockupClick,
 }: {
   detail: ProjectDetail;
   selectedOutputIds: string[];
   onSelectionChange: (ids: string[]) => void;
   onRetryItem: (itemId: string, generationConfig: NonNullable<GenerationJobInput["generationConfig"]>, generationBatchId?: string) => void;
+  onMockupClick?: (output: Output) => void;
 }) {
   const { notification } = App.useApp();
   const board = useStoryboard(detail.id);
@@ -216,6 +218,7 @@ export function ReviewStage({
                             downloading={downloadingId === output.id}
                             onDownload={() => void download(output, label)}
                             onOpen={() => setLightboxId(output.id)}
+                            onMockup={onMockupClick ? () => onMockupClick(output) : undefined}
                             editedOutputs={editedByRoot.get(output.id) ?? []}
                             onOpenVersions={() => setVersionRootId(output.id)}
                             selected={selectedOutputIds.includes(output.id)}
@@ -272,6 +275,7 @@ function ReviewCard({
   downloading,
   onDownload,
   onOpen,
+  onMockup,
   editedOutputs = [],
   onOpenVersions,
   selected,
@@ -285,6 +289,8 @@ function ReviewCard({
   onDownload: () => void;
   /** 悬停操作条的灯箱入口：带 Prompt、重试与编辑；点图本身走 antd 预览看图 */
   onOpen: () => void;
+  /** 悬停操作条的手机样机预览入口（VisionForge V1 特色） */
+  onMockup?: () => void;
   editedOutputs?: Output[];
   onOpenVersions?: () => void;
   selected: boolean;
@@ -334,6 +340,12 @@ function ReviewCard({
               <Maximize2 size={16} strokeWidth={1.75} />
               灯箱
             </button>
+            {onMockup ? (
+              <button type="button" onClick={onMockup} aria-label="手机样机预览">
+                <Smartphone size={16} strokeWidth={1.75} />
+                样机
+              </button>
+            ) : null}
           </div>
         )}
       </div>

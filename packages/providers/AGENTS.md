@@ -14,4 +14,4 @@
 
 - 每个 Profile 都必须在 `src/reasoning-probe.test.ts` 中覆盖一次可产生终止文本的探测请求，并验证产生的 `Model` 配置。
 - Provider 或协议错误必须原样暴露为任务失败；不得改用其他 Profile 重试，不得静默关闭 thinking，也不得伪造成功结果。
-- 修改协议 Profile、能力映射或 Provider 探测后，至少运行 `pnpm --filter @ecomgen/providers test` 和 `pnpm test:e2e:mock`。
+- 修改协议 Profile、能力映射或 Provider 探测后，至少运行 `pnpm --filter @visionforge/providers test` 和 `pnpm test:e2e:mock`。

@@ -26,7 +26,7 @@ describe("reasoning protocol profiles", () => {
       supportsStructuredOutput: true,
     });
     expect(model.api).toBe("openai-responses");
-    expect(model.ecomgenSupportsStructuredOutput).toBe(true);
+    expect(model.VisionForgeSupportsStructuredOutput).toBe(true);
   });
 
   it("builds a Pi model from provider and model capabilities", () => {
@@ -45,6 +45,6 @@ describe("reasoning protocol profiles", () => {
     expect(model.input).toEqual(["text"]);
     expect(model.maxTokens).toBe(16_384);
     expect(model.compat).toEqual({ maxTokensField: "max_tokens", thinkingFormat: "qwen", supportsDeveloperRole: false });
-    expect(model.ecomgenSupportsStructuredOutput).toBe(true);
+    expect(model.VisionForgeSupportsStructuredOutput).toBe(true);
   });
 });

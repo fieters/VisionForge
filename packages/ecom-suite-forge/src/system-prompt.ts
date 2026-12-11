@@ -29,12 +29,12 @@ const PROMPT_SECTIONS = [
 ] as const;
 
 const OUTPUT_CONTRACT = [
-  "## ECOMGEN OUTPUT CONTRACT (highest priority)",
+  "## VisionForge OUTPUT CONTRACT (highest priority)",
   "",
   "You will receive a set of reference images (one main product). Analyze the whole set and output ONE suite template.",
-  "Return ONLY a single JSON object, no markdown fences, no commentary. It must match the suite schema above with these EcomGen specifics:",
-  "- `schemaVersion`: 1, `kind`: \"ecomgen.suite\".",
-  "- `id`: suite-<l1-slug>-<leaf-slug>, lowercase ascii hyphenated (EcomGen prefixes it with custom- when saving).",
+  "Return ONLY a single JSON object, no markdown fences, no commentary. It must match the suite schema above with these VisionForge specifics:",
+  "- `schemaVersion`: 1, `kind`: \"VisionForge.suite\".",
+  "- `id`: suite-<l1-slug>-<leaf-slug>, lowercase ascii hyphenated (VisionForge prefixes it with custom- when saving).",
   "- `name`: 6–20 Chinese characters with a 款式名 feel.",
   "- `category.l1` / `category.l2` MUST be exact strings from the taxonomy; `leaf` is free text; include 3–8 `leafKeywords`.",
   "- `productFamily`: one of fashion, electronics, beauty, food, home, jewelry.",
@@ -50,8 +50,8 @@ const OUTPUT_CONTRACT = [
   "- The suite must be reusable when {product} is swapped for a different product of the same family."
 ].join("\n");
 
-/** 组装 suite-forge Agent 的系统提示词：内嵌技能全文 + EcomGen 输出契约。 */
+/** 组装 suite-forge Agent 的系统提示词：内嵌技能全文 + VisionForge 输出契约。 */
 export function forgeSystemPrompt(): string {
   const sections = PROMPT_SECTIONS.map((path) => `\n\n===== ${path} =====\n${readSkillFile(path)}`).join("");
-  return `You are the EcomGen Suite Forge analyst. Reverse-engineer one set of viral e-commerce images into one reusable suite template.\n${sections}\n\n${OUTPUT_CONTRACT}\n`;
+  return `You are the VisionForge Suite Forge analyst. Reverse-engineer one set of viral e-commerce images into one reusable suite template.\n${sections}\n\n${OUTPUT_CONTRACT}\n`;
 }

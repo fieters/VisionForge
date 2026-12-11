@@ -13,9 +13,9 @@ const directories: string[] = [];
 const databases: Array<ReturnType<typeof openDatabase>> = [];
 
 async function harness() {
-  const directory = mkdtempSync(join(tmpdir(), "ecomgen-draft-worker-"));
+  const directory = mkdtempSync(join(tmpdir(), "VisionForge-draft-worker-"));
   directories.push(directory);
-  const database = openDatabase(join(directory, "ecomgen.sqlite"));
+  const database = openDatabase(join(directory, "VisionForge.sqlite"));
   databases.push(database);
   const repository = new EcomRepository(database);
   const storage = new LocalAssetStore(directory);

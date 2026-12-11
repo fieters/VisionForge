@@ -1982,10 +1982,10 @@ export interface components {
             /** @default 1 */
             schemaVersion: number;
             /**
-             * @default ecomgen.suite
+             * @default VisionForge.suite
              * @constant
              */
-            kind: "ecomgen.suite";
+            kind: "VisionForge.suite";
             id?: string;
             name: string;
             description?: string;
@@ -3833,7 +3833,7 @@ export interface operations {
                 l1?: string;
                 /** @description Exact category L2 filter, applied on top of l1. */
                 l2?: string;
-                /** @description Library scope switch. `builtin` returns only suites shipped with EcomGen, `user` only suites imported on this machine; omitted merges both. Unlike q/l1/l2, it also narrows total and l1Counts. */
+                /** @description Library scope switch. `builtin` returns only suites shipped with VisionForge, `user` only suites imported on this machine; omitted merges both. Unlike q/l1/l2, it also narrows total and l1Counts. */
                 origin?: components["schemas"]["EcomSuiteOrigin"];
                 /** @description Comma-separated suite IDs; when present the response returns exactly those suites and ignores q/l1/l2/origin/cursor/limit. */
                 ids?: string;

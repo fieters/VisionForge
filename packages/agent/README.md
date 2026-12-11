@@ -1,6 +1,6 @@
-# @ecomgen/agent
+# @visionforge/agent
 
-`@ecomgen/agent` 是 EcomGen 基于 `@earendil-works/pi-agent-core` 与 `@earendil-works/pi-ai` 的推理适配层，直接通过 SDK 运行，不调用 Pi CLI。
+`@visionforge/agent` 是 VisionForge 基于 `@earendil-works/pi-agent-core` 与 `@earendil-works/pi-ai` 的推理适配层，直接通过 SDK 运行，不调用 Pi CLI。
 
 它的核心职责是把商品事实、素材摘要、电商模板、套图规范与平台约束消化为**可直接交给生图模型的最终 Prompt**，或产出经过契约校验的结构化规划结果。
 
@@ -67,8 +67,8 @@
 ## 开发与测试
 
 ```bash
-pnpm --filter @ecomgen/agent build
-pnpm --filter @ecomgen/agent test
+pnpm --filter @visionforge/agent build
+pnpm --filter @visionforge/agent test
 ```
 
 新增工具时，优先返回结构化字段并为未知 ID、未知平台与内部元数据泄漏补充单元测试；不要将模板 JSON 全量塞入用户消息，也不要在 Worker 侧补回 Prompt 拼接逻辑。

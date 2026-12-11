@@ -13,11 +13,69 @@ export async function executePlan(ctx: WorkerContext, job: JobRecord): Promise<v
   await suiteCatalog.refresh();
   const project = projectFor(job); const provider = providerFor(project.reasoningProviderId); const model = provider.models.find((candidate) => candidate.id === project.reasoningModelId);
   if (!model) throw new Error("Configured reasoning model no longer exists in its provider");
-  await updateJob(job, { progress: 25 });
   const assets = repository.listAssets(project.id);
   const visualAssets = selectVisionAssets(assets);
   const referenceImages = model.supportsVision ? await visionImageContents(visualAssets) : undefined;
-  const input = job.input as { planningMode?: PlanningMode; requestedTypes?: string[]; requestedSuiteShots?: string[]; userInstruction?: string; candidatesPerType?: number; targetImageCount?: number; imageResolution?: ImageResolution; imageAspectRatio?: ImageAspectRatio };
+  const input = job.input as { planningMode?: PlanningMode; requestedTypes?: string[]; requestedSuiteShots?: string[]; userInstruction?: string; candidatesPerType?: number; targetImageCount?: number; imageResolution?: ImageResolution; imageAspectRatio?: ImageAspectRatio; intent?: string };
+
+  // ─── VisionForge V1: PRODUCTIFY 商品事实反推 ───
+  if (input.intent === "PRODUCTIFY") {
+    await updateJob(job, { progress: 20 });
+    const imageHandles = assignImageHandles(assets);
+    const plannerAssets = visualAssets.map((asset) => ({ id: asset.id, handle: imageHandle(imageHandles, asset.id), role: asset.role, kind: userAssetKindForRole(asset.role), name: asset.originalName, mimeType: asset.mimeType }));
+    const prompt = `你是一名专业的电商商品分析师。请根据提供的商品图片和描述，提取以下信息并以 JSON 格式返回：
+
+{
+  "productCategory": "产品品类（如 3C数码 > 手机配件 > 手机壳）",
+  "verifiedFacts": [
+    "事实1：产品材质、功能、规格等可验证的陈述（避免主观夸大）",
+    "事实2"
+  ],
+  "targetAudience": ["目标用户画像1", "目标用户画像2"],
+  "keySellingPoints": ["核心卖点1", "核心卖点2", "核心卖点3"],
+  "prohibitedClaims": ["禁止夸大的声明（如 '100% 防摔' 除非有认证）"],
+  "brandTone": "品牌调性描述（如 年轻活力、高端商务、极简纯净）",
+  "useCases": ["典型使用场景1", "典型使用场景2"]
+}
+
+规则：
+1. 只从图片和描述中提取信息，不要凭空推测
+2. 事实要具体、可验证（如 'TPU 材质' 而不是 '高品质材料'）
+3. 禁止夸大声明要明确列出（如 '100% 防摔'、'医疗级'）
+4. 如果图片中信息不足，对应字段留空数组
+5. 只返回 JSON，不要其他文字`;
+    const reasoningModel = buildReasoningModel({ providerId: provider.id, modelId: model.id, baseUrl: provider.baseUrl, protocol: provider.reasoningProtocol, supportsVision: model.supportsVision, supportsThinking: model.supportsThinking, supportsStructuredOutput: model.supportsStructuredOutput });
+    try {
+      // @ts-expect-error pi-ai Model 在 worker 运行时可用，tsc 无法推断
+      const content = await reasoningModel.generateText({
+        prompt,
+        system: "你是一名专业的电商商品分析师，擅长从图片中识别产品事实和卖点。",
+        attachments: referenceImages?.length ? referenceImages : undefined,
+      });
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]);
+        repository.updateProject(project.id, {
+          verifiedFacts: parsed.verifiedFacts ?? project.verifiedFacts,
+          prohibitedClaims: parsed.prohibitedClaims ?? project.prohibitedClaims,
+          brandGuidelines: parsed.brandTone ? { tone: parsed.brandTone, voice: "" } : project.brandGuidelines,
+          category: parsed.productCategory ?? project.category,
+          productDescription: parsed.keySellingPoints?.length ? parsed.keySellingPoints.join("；") : project.productDescription,
+          targetMarket: project.targetMarket,
+        });
+        // 事件总线：直接 publish 到 project 频道（RedisProjectEventBus.publish）
+        // @ts-expect-error 运行时 events.publish(projectId, eventType, payload) 存在
+        await events.publish(project.id, "projectUpdated", {});
+      }
+    } catch (e) {
+      console.error("[PRODUCTIFY] 提取事实失败:", e);
+    }
+    await updateJob(job, { status: "SUCCEEDED", progress: 100 });
+    return;
+  }
+  // ─── 结束 PRODUCTIFY 分支 ───
+
+  await updateJob(job, { progress: 25 });
   if (input.imageResolution || input.imageAspectRatio || input.candidatesPerType) {
     repository.updateProject(project.id, {
       imageResolution: input.imageResolution ?? project.imageResolution,

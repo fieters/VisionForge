@@ -24,7 +24,7 @@ export function promptVersion(options: Pick<AgentRuntimeOptions, "systemPrompt" 
 
 export function createAgent(options: AgentRuntimeOptions): Agent {
   const version = promptVersion(options);
-  const sessionId = `ecomgen:${options.workflow}:${version}:${options.model.provider}:${options.model.id}`;
+  const sessionId = `VisionForge:${options.workflow}:${version}:${options.model.provider}:${options.model.id}`;
   return new Agent({
     streamFn: boundedAgentStream(),
     getApiKey: () => options.apiKey,

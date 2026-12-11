@@ -9,7 +9,7 @@ export interface StructuredOutputSchema {
 const noAdditionalProperties = { additionalProperties: false } as const;
 
 export const STORYBOARD_OUTPUT_SCHEMA: StructuredOutputSchema = {
-  name: "ecomgen_storyboard",
+  name: "VisionForge_storyboard",
   schema: {
     type: "object",
     ...noAdditionalProperties,
@@ -43,7 +43,7 @@ export const STORYBOARD_OUTPUT_SCHEMA: StructuredOutputSchema = {
 };
 
 export const COPYWRITING_DESCRIPTION_SCHEMA: StructuredOutputSchema = {
-  name: "ecomgen_product_description",
+  name: "VisionForge_product_description",
   schema: {
     type: "object",
     ...noAdditionalProperties,
@@ -58,7 +58,7 @@ export const COPYWRITING_DESCRIPTION_SCHEMA: StructuredOutputSchema = {
 };
 
 export const COPYWRITING_INSTRUCTION_SCHEMA: StructuredOutputSchema = {
-  name: "ecomgen_planning_instruction",
+  name: "VisionForge_planning_instruction",
   schema: {
     type: "object",
     ...noAdditionalProperties,
@@ -69,7 +69,7 @@ export const COPYWRITING_INSTRUCTION_SCHEMA: StructuredOutputSchema = {
 
 /** 花型 Listing 文案的产出契约；字段与 contracts 的 ListingCopy 对齐，平台字数硬校验在 validateListingCopy。 */
 export const LISTING_COPY_SCHEMA: StructuredOutputSchema = {
-  name: "ecomgen_listing_copy",
+  name: "VisionForge_listing_copy",
   schema: {
     type: "object",
     ...noAdditionalProperties,
@@ -85,7 +85,7 @@ export const LISTING_COPY_SCHEMA: StructuredOutputSchema = {
 };
 
 export const EDIT_PLAN_OUTPUT_SCHEMA: StructuredOutputSchema = {
-  name: "ecomgen_edit_plan",
+  name: "VisionForge_edit_plan",
   schema: {
     type: "object",
     ...noAdditionalProperties,
@@ -112,7 +112,7 @@ export const EDIT_PLAN_OUTPUT_SCHEMA: StructuredOutputSchema = {
 };
 
 export const PROMPT_REVISION_SCHEMA: StructuredOutputSchema = {
-  name: "ecomgen_prompt_revision",
+  name: "VisionForge_prompt_revision",
   schema: {
     type: "object",
     ...noAdditionalProperties,
@@ -122,7 +122,7 @@ export const PROMPT_REVISION_SCHEMA: StructuredOutputSchema = {
 };
 
 export const LAYER_ELEMENTS_OUTPUT_SCHEMA: StructuredOutputSchema = {
-  name: "ecomgen_layer_elements",
+  name: "VisionForge_layer_elements",
   schema: {
     type: "object",
     ...noAdditionalProperties,
@@ -179,13 +179,13 @@ const SUITE_SHOT_SCHEMA = {
 // 套图反推的唯一产出契约：字段与 packages/contracts 的 EcomSuiteFile 对齐，
 // strict 模式要求所有字段必填，因此提示词也要求模型逐字段填满。
 export const SUITE_FORGE_OUTPUT_SCHEMA: StructuredOutputSchema = {
-  name: "ecomgen_suite_forge",
+  name: "VisionForge_suite_forge",
   schema: {
     type: "object",
     ...noAdditionalProperties,
     properties: {
       schemaVersion: { type: "integer", minimum: 1 },
-      kind: { type: "string", enum: ["ecomgen.suite"] },
+      kind: { type: "string", enum: ["VisionForge.suite"] },
       id: { type: "string" },
       name: { type: "string" },
       description: { type: "string" },
@@ -226,9 +226,9 @@ export const SUITE_FORGE_OUTPUT_SCHEMA: StructuredOutputSchema = {
   },
 };
 
-/** Provider capability is carried on the model by the EcomGen reasoning adapter. */
+/** Provider capability is carried on the model by the VisionForge reasoning adapter. */
 export function modelSupportsStructuredOutput(model: Model<"openai-completions" | "openai-responses">): boolean {
-  return (model as Model<"openai-completions" | "openai-responses"> & { ecomgenSupportsStructuredOutput?: boolean }).ecomgenSupportsStructuredOutput === true;
+  return (model as Model<"openai-completions" | "openai-responses"> & { VisionForgeSupportsStructuredOutput?: boolean }).VisionForgeSupportsStructuredOutput === true;
 }
 
 /**

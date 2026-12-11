@@ -42,7 +42,7 @@ Gate the suite before output. **All P0 must pass.** P1 should pass; P2 is option
 
 **Schema**
 - [ ] JSON parses; matches `references/suite-schema.md`.
-- [ ] `aspectRatio` ∈ EcomGen enum; `resolution` ∈ {1K,2K,4K}.
+- [ ] `aspectRatio` ∈ VisionForge enum; `resolution` ∈ {1K,2K,4K}.
 
 ---
 

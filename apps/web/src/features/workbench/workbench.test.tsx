@@ -316,7 +316,7 @@ describe("工作台 · 左栏收缩", () => {
     const { unmount } = renderWorkbench();
     await screen.findByLabelText("项目名称");
     await user.click(screen.getByRole("button", { name: "收起配置面板" }));
-    expect(localStorage.getItem("ecomgen.workspace.sidebarCollapsed")).toBe("1");
+    expect(localStorage.getItem("VisionForge.workspace.sidebarCollapsed")).toBe("1");
     unmount();
 
     renderWorkbench();

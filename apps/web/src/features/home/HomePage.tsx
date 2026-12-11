@@ -1,5 +1,5 @@
 import { App, Button, Drawer } from "antd";
-import { Archive, Images, Plus, Trash2 } from "lucide-react";
+import { Archive, CheckCircle2, FlaskConical, Image as ImageIcon, Layers3, Plus, Sparkles, Trash2, WandSparkles } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -12,6 +12,16 @@ import { errorText } from "../../lib/errorText";
 import { pickDefaultModels } from "../../lib/modelOptions";
 import { ProjectCard } from "../projects/ProjectCard";
 import styles from "./HomePage.module.css";
+
+/** VisionForge · 造影工坊 六步工作流 */
+const WORKFLOW_STEPS = [
+  { icon: Sparkles,    step: "01", title: "配置",    desc: "绑定推理+生图模型", hint: "选 Provider、定尺寸" },
+  { icon: FlaskConical, step: "02", title: "反推",    desc: "AI 提取商品事实",  hint: "卖点/规格/目标用户" },
+  { icon: Layers3,     step: "03", title: "分镜",    desc: "Agent 规划整套镜头", hint: "HERO / DETAIL / SCENE" },
+  { icon: ImageIcon,   step: "04", title: "风格预检", desc: "2 张快速样图定调",  hint: "90 秒·低质量·可跳过" },
+  { icon: WandSparkles, step: "05", title: "Prompt 校对", desc: "逐分镜精修 Prompt", hint: "批量替换·事实约束" },
+  { icon: CheckCircle2, step: "06", title: "生图交付", desc: "整套生成+样机导出", hint: "逐镜重试·长图拼接" },
+];
 
 export function HomePage() {
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -41,7 +51,7 @@ export function HomePage() {
     modal.confirm({
       title: "永久删除项目？",
       icon: <Trash2 size={20} strokeWidth={1.75} color="var(--danger)" />,
-      content: `“${projectName}”的素材、生成结果、编辑记录和导出文件都将被永久删除，且无法恢复。`,
+      content: `"${projectName}"的素材、生成结果、编辑记录和导出文件都将被永久删除，且无法恢复。`,
       okText: "永久删除",
       okType: "danger",
       cancelText: "取消",
@@ -57,7 +67,7 @@ export function HomePage() {
     });
   };
 
-  /** 一键创建：凑齐一对模型才 POST，缺一对就引导去设置，不产生建不出来的项目。 */
+  /** 一键创建：凑齐一对模型才 POST，缺一对就引导去设置。 */
   const create = async () => {
     const pair = pickDefaultModels(providers.data?.items ?? []);
     if (!pair) {
@@ -89,16 +99,42 @@ export function HomePage() {
       <AppTopbar current="home" settingsOpen={settingsOpen} onSettingsOpenChange={setSettingsOpen} />
 
       <motion.main className={styles.main} variants={staggerContainer} initial="hidden" animate="visible">
+        {/* ─── VisionForge Brand Hero ─── */}
         <motion.section className={styles.hero} variants={fadeUp}>
-          <p className={styles.eyebrow}>本地优先 · 电商套图</p>
+          <p className={styles.eyebrow}>VisionForge · 造影工坊</p>
           <h1 className={styles.headline}>
-            上传一张商品图，
+            一张商品图，
             <br />
-            显影一套详情页。
+            六步显影整套详情页。
           </h1>
           <p className={styles.lede}>
-            分镜可编辑、SKU 变体隔离、像素保护与事实约束——由 Agent 规划，由你确认。
+            AI Agent 反推商品事实 → 规划分镜 → 预检风格 → 校对 Prompt → 整套生图 → 样机交付。
+            全程可介入、可回滚、可逐镜重试。
           </p>
+
+          {/* 六步工作流可视化 */}
+          <div className={styles.workflow}>
+            {WORKFLOW_STEPS.map((s, i) => {
+              const Icon = s.icon;
+              return (
+                <div key={s.step} className={styles.wfStep}>
+                  <div className={styles.wfIcon}>
+                    <Icon size={16} strokeWidth={1.75} />
+                  </div>
+                  <div className={styles.wfBody}>
+                    <div className={styles.wfStepHead}>
+                      <span className={styles.wfNum}>{s.step}</span>
+                      <span className={styles.wfTitle}>{s.title}</span>
+                    </div>
+                    <p className={styles.wfDesc}>{s.desc}</p>
+                    <p className={styles.wfHint}>{s.hint}</p>
+                  </div>
+                  {i < WORKFLOW_STEPS.length - 1 && <div className={styles.wfArrow} aria-hidden />}
+                </div>
+              );
+            })}
+          </div>
+
           <div className={styles.ctaRow}>
             <Button
               type="primary"
@@ -108,7 +144,7 @@ export function HomePage() {
               disabled={providers.isPending}
               onClick={() => void create()}
             >
-              新建项目
+              新建造影项目
             </Button>
           </div>
         </motion.section>
@@ -135,9 +171,9 @@ export function HomePage() {
             </div>
           ) : empty ? (
             <div className={styles.galleryInner}>
-              <Images size={20} strokeWidth={1.5} aria-hidden className={styles.galleryIcon} />
+              <ImageIcon size={20} strokeWidth={1.5} aria-hidden className={styles.galleryIcon} />
               <p className={styles.galleryTitle}>项目画廊 · 暂无项目</p>
-              <p className={styles.galleryHint}>配置 Provider 后，从第一个商品款（SPU）开始。</p>
+              <p className={styles.galleryHint}>配置 Provider 后，从第一张商品图开始造影。</p>
             </div>
           ) : (
             <div className={styles.grid}>

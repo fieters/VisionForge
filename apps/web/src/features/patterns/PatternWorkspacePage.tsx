@@ -729,7 +729,7 @@ function DeriveSection({ pattern, onDerived }: { pattern: Pattern; onDerived: (d
         ))}
       </div>
       <div className={styles.formCol}>
-        <ImageModelSelect size="small" value={variantModelKey} onChange={setVariantModelKey} storageKey="ecomgen.patterns.variantModel" label="生图模型" />
+        <ImageModelSelect size="small" value={variantModelKey} onChange={setVariantModelKey} storageKey="VisionForge.patterns.variantModel" label="生图模型" />
         <BackgroundModeSelect
           size="small"
           value={background}

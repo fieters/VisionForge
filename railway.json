@@ -1,0 +1,26 @@
+# ─── Railway 部署配置（方案 B 后端） ───
+# Railway 会自动识别 Dockerfile，一键部署 api + worker + redis
+
+# 三个服务：
+# 1. Redis（托管）
+# 2. visionforge-api（Dockerfile 构建，8787 端口）
+# 3. 前端 Cloudflare Pages 单独部署（静态）
+
+railway:
+  build:
+    builder: dockerfile
+  deploy:
+    startCommand: /usr/bin/supervisord -c /etc/supervisor/supervisord.conf
+  healthcheck:
+    type: HTTP
+    path: /api/v1/projects
+    interval: 30
+    timeout: 5
+    retries: 3
+  environment:
+    NODE_ENV: production
+    REDIS_URL: ${REDIS_URL}      # Railway Redis 插件自动注入
+    DATA_DIR: /app/data
+    API_PORT: "8787"
+  volumes:
+    - /app/data

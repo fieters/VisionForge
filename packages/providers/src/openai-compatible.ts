@@ -129,7 +129,7 @@ const IMAGE_REQUEST_RETRIES = 1;
 const RETRYABLE_IMAGE_STATUS = new Set([408, 429, 500, 502, 503, 504]);
 
 function imageRequestTimeoutMs(): number {
-  const raw = Number(process.env.ECOMGEN_IMAGE_TIMEOUT_MS);
+  const raw = Number(process.env.VisionForge_IMAGE_TIMEOUT_MS);
   if (!Number.isFinite(raw) || raw <= 0) return DEFAULT_IMAGE_REQUEST_TIMEOUT_MS;
   return Math.min(600_000, Math.max(60_000, raw));
 }

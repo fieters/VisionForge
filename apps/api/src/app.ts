@@ -55,7 +55,7 @@ export function resolveCorsOrigins(configured?: string[]): string[] {
 
 export async function buildApi(options: ApiOptions): Promise<FastifyInstance> {
   const app = Fastify({ logger: true, genReqId: () => randomUUID() });
-  const database = openDatabase(join(options.dataDir, "ecomgen.sqlite"));
+  const database = openDatabase(join(options.dataDir, "VisionForge.sqlite"));
   const repository = new EcomRepository(database);
   const suiteCatalog = new SuiteCatalog({ dataDir: options.dataDir, repository });
   await suiteCatalog.refresh();

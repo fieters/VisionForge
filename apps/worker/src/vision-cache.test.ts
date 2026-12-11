@@ -6,7 +6,7 @@ import { VisionDerivativeCache } from "./vision-cache.js";
 
 describe("VisionDerivativeCache", () => {
   it("reuses a derivative for the same source and parameters", async () => {
-    const root = await mkdtemp(join(tmpdir(), "ecomgen-vision-cache-"));
+    const root = await mkdtemp(join(tmpdir(), "VisionForge-vision-cache-"));
     try {
       const cache = new VisionDerivativeCache(root);
       await cache.initialize();
@@ -30,7 +30,7 @@ describe("VisionDerivativeCache", () => {
   });
 
   it("does not reuse a derivative when compression parameters change", async () => {
-    const root = await mkdtemp(join(tmpdir(), "ecomgen-vision-cache-"));
+    const root = await mkdtemp(join(tmpdir(), "VisionForge-vision-cache-"));
     try {
       const cache = new VisionDerivativeCache(root);
       await cache.initialize();

@@ -1,6 +1,6 @@
-# @ecomgen/worker
+# @visionforge/worker
 
-`@ecomgen/worker` 是 EcomGen 的 BullMQ 后台任务消费者。它的定位是**确定性执行器**：负责检查前置条件、调用 Agent 或外部 Provider、执行本地图像合成与打包、维护任务状态并发布 SSE 失效事件。
+`@visionforge/worker` 是 VisionForge 的 BullMQ 后台任务消费者。它的定位是**确定性执行器**：负责检查前置条件、调用 Agent 或外部 Provider、执行本地图像合成与打包、维护任务状态并发布 SSE 失效事件。
 
 Worker 不负责理解业务模板或拼接业务 Prompt。
 
@@ -50,16 +50,16 @@ Worker 严禁：
 
 - **候选级幂等**：每个候选生成稳定 `generationKey`，作为 Provider 的 `Idempotency-Key`、数据库唯一键与输出文件名后缀。重复消费时先查库，已有输出则直接复用。
 - **外部请求计费保护**：调用外部生图接口前先写入 `EXTERNAL_REQUEST_STARTED`；若进程在返回前意外退出，启动恢复会将其标为不可自动重试的 `FAILED`，防止未知计费状态下重复请求。任务结束时，终态写入与清空标记在单条 SQL 更新中原子完成。
-- **启动恢复与就绪信号**：启动时先清理过期编辑参考图，再通过 `recoverInterruptedJobs()` 恢复可安全重试的中断任务；待 BullMQ 连接就绪后打印 `ecomgen worker ready`（Mock E2E 与运维以此作为可接收任务的就绪信号）。
+- **启动恢复与就绪信号**：启动时先清理过期编辑参考图，再通过 `recoverInterruptedJobs()` 恢复可安全重试的中断任务；待 BullMQ 连接就绪后打印 `VisionForge worker ready`（Mock E2E 与运维以此作为可接收任务的就绪信号）。
 - **花型成包流水线**：`advancePatternPipeline` 在步骤任务进入 `SUCCEEDED` 后幂等推进下一步，且本身不抛错，避免把已成功任务改判失败。当满印版式遇到验缝未通过（且非构造性无缝的 `MIRROR` 排列）时，流水线显式停靠在 `AWAITING_INPUT` 等待用户裁决。
 
 ## 本地开发与验证
 
-确保本机 Redis 已启动，且根目录 `.env` 中的 `REDIS_URL`、`ECOMGEN_MASTER_KEY`、`ECOMGEN_DATA_DIR`、`ECOMGEN_QUEUE_NAME` 与 API 保持一致：
+确保本机 Redis 已启动，且根目录 `.env` 中的 `REDIS_URL`、`VisionForge_MASTER_KEY`、`VisionForge_DATA_DIR`、`VisionForge_QUEUE_NAME` 与 API 保持一致：
 
 ```bash
 pnpm dev:worker                    # 监听变更并启动 Worker
-pnpm --filter @ecomgen/worker build
-pnpm --filter @ecomgen/worker test
+pnpm --filter @visionforge/worker build
+pnpm --filter @visionforge/worker test
 pnpm test:e2e:mock                 # 修改任务编排、Provider 或导出后必跑
 ```

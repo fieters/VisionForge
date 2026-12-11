@@ -1,6 +1,6 @@
 # Suite Schema (v1)
 
-The single-artifact contract this skill emits: one JSON object per suite. Field-by-field below, followed by EcomGen mapping notes.
+The single-artifact contract this skill emits: one JSON object per suite. Field-by-field below, followed by VisionForge mapping notes.
 
 ---
 
@@ -9,12 +9,12 @@ The single-artifact contract this skill emits: one JSON object per suite. Field-
 | Field | Type | Required | Notes |
 |---|---|---|---|
 | `schemaVersion` | number | yes | `1` |
-| `kind` | string | yes | `"ecomgen.suite"` — marks the artifact type |
+| `kind` | string | yes | `"VisionForge.suite"` — marks the artifact type |
 | `id` | string | yes | `suite-<l1-slug>-<leaf-slug>`, lowercase ascii, hyphenated, stable |
 | `name` | string | yes | 6–20 Chinese chars, "款式名" feel (e.g. 「氨基酸温和不紧绷洁面乳款」) |
 | `category` | object | yes | see §2 |
 | `description` | string | yes | one-line card subtitle: core hook, ≤ 40 Chinese chars |
-| `productFamily` | string | yes | one of `fashion, electronics, beauty, food, home, jewelry` (EcomGen family vocabulary) |
+| `productFamily` | string | yes | one of `fashion, electronics, beauty, food, home, jewelry` (VisionForge family vocabulary) |
 | `styleLock` | object | yes | see §3 |
 | `shots` | array | yes | see §4; 5–12 items, ordered by `order` |
 | `provenance` | object | yes | see §5 |
@@ -55,9 +55,9 @@ The Campaign Style Lock (see `references/prompt-contract.md`).
 | `shotRole` | string | yes | one of `HERO, PAIN_POINT, COMPARISON, SCENE, DETAIL, TRUST, VARIANT, CTA` |
 | `displayName` | string | yes | vivid Chinese scene name, 4–20 chars, unique within suite |
 | `intent` | string | yes | why this shot converts (1 sentence) |
-| `assetType` | string | yes | `<suite id>::<shotId>` — forward-compat with EcomGen `assetType` |
+| `assetType` | string | yes | `<suite id>::<shotId>` — forward-compat with VisionForge `assetType` |
 | `mode` | string | yes | `CREATIVE` or `PIXEL_PROTECTED` (default `CREATIVE` for scene/creative shots) |
-| `aspectRatio` | string | yes | EcomGen enum: `1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9` |
+| `aspectRatio` | string | yes | VisionForge enum: `1:1, 2:3, 3:2, 3:4, 4:3, 4:5, 5:4, 9:16, 16:9, 21:9` |
 | `resolution` | string | yes | `1K, 2K, 4K` |
 | `camera` | string | yes | 机位/景别, angle named explicitly |
 | `lighting` | string | yes | direction + quality (+ color temp) |
@@ -87,15 +87,15 @@ The Campaign Style Lock (see `references/prompt-contract.md`).
 
 ---
 
-## 7. EcomGen mapping notes (forward-compat, phase 2)
+## 7. VisionForge mapping notes (forward-compat, phase 2)
 
-This skill does **not** modify EcomGen. The schema is designed so integration is mechanical:
+This skill does **not** modify VisionForge. The schema is designed so integration is mechanical:
 
 - `shots[].shotRole` matches `StoryboardShotRole` exactly (8 enum values).
-- `shots[].assetType` = `<suite id>::<shotId>`. EcomGen's `assetType` is currently an immutable ecom-details-image template id; the suite shot id is a natural extension. Phase 2 registers suite shots so `read_ecom_template` can return them and the Agent expands a selected suite into N `StoryboardItem`s.
+- `shots[].assetType` = `<suite id>::<shotId>`. VisionForge's `assetType` is currently an immutable ecom-details-image template id; the suite shot id is a natural extension. Phase 2 registers suite shots so `read_ecom_template` can return them and the Agent expands a selected suite into N `StoryboardItem`s.
 - `shots[].promptTemplate` is the **direct prompt base** for each storyboard item — it must **not** be re-composed through the legacy 25 single-image templates' promptcontract (per the requirement "套图模版直接走其对应的提示词，不用再经过其他模版").
 - `styleLock.lockText` is injected by the Agent as `{style_lock}`; the Agent still personalizes each shot to the user's product and facts.
-- Directory convention (phase 2): built-in suites under `packages/ecom-skill/src/suites/`; user drop-in under `ECOMGEN_DATA_DIR/suites/`, auto-discovered.
+- Directory convention (phase 2): built-in suites under `packages/ecom-skill/src/suites/`; user drop-in under `VisionForge_DATA_DIR/suites/`, auto-discovered.
 - Keep `promptInstruction` free of internal markers — the Worker rejects prompts containing upstream template / template-field text.
 
 ---
@@ -105,7 +105,7 @@ This skill does **not** modify EcomGen. The schema is designed so integration is
 ```jsonc
 {
   "schemaVersion": 1,
-  "kind": "ecomgen.suite",
+  "kind": "VisionForge.suite",
   "id": "suite-hufugehu-jiemianru",
   "name": "氨基酸温和不紧绷洁面乳款",
   "category": { "l1": "护肤个护", "l2": "面部护理", "leaf": "氨基酸温和洁面乳", "leafKeywords": ["洁面乳", "氨基酸", "温和"] },

@@ -1,40 +1,39 @@
+# ─── VisionForge docker-compose ───
+# 本地一键起：api + worker + redis
+# 手机访问：把 host.docker.internal 改成你电脑的局域网 IP，或端口映射
+
 services:
   redis:
     image: redis:7-alpine
-    restart: unless-stopped
+    ports:
+      - "6379:6379"
     volumes:
-      - redis_data:/data
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
 
-  api:
-    build: .
-    restart: unless-stopped
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: visionforge:latest
     depends_on:
-      - redis
+      redis:
+        condition: service_healthy
     environment:
-      HOST: 0.0.0.0
-      PORT: 8787
+      NODE_ENV: production
       REDIS_URL: redis://redis:6379
-      ECOMGEN_DATA_DIR: /app/data
-      ECOMGEN_MASTER_KEY: ${ECOMGEN_MASTER_KEY:?Set a base64-encoded 32-byte key in .env}
+      DATA_DIR: /app/data
+      API_PORT: "8787"
     ports:
       - "8787:8787"
     volumes:
-      - ecomgen_data:/app/data
-
-  worker:
-    build: .
+      - visionforge-data:/app/data
     restart: unless-stopped
-    command: ["node", "apps/worker/dist/worker.js"]
-    depends_on:
-      - redis
-    environment:
-      REDIS_URL: redis://redis:6379
-      ECOMGEN_DATA_DIR: /app/data
-      ECOMGEN_MASTER_KEY: ${ECOMGEN_MASTER_KEY:?Set a base64-encoded 32-byte key in .env}
-      WORKER_CONCURRENCY: 2
-    volumes:
-      - ecomgen_data:/app/data
 
 volumes:
-  ecomgen_data:
-  redis_data:
+  redis-data:
+  visionforge-data:

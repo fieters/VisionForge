@@ -2,7 +2,7 @@
  * 套图分镜选择草稿：与单图模板的 imageTypes 一样按项目暂存 sessionStorage。
  * 存储的是分镜 assetType（<suiteId>::<shotId>），规划提交时随 MANUAL 请求发送 requestedSuiteShots。
  */
-const PREFIX = "ecomgen.suiteShots.";
+const PREFIX = "VisionForge.suiteShots.";
 
 export function saveSuiteShots(projectId: string, assetTypes: readonly string[]): void {
   try {

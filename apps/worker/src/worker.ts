@@ -17,11 +17,11 @@ import { executeEditGeneration, executeEditPlan } from "./job-edit.js";
 import { executeLayerExport, executeLayerPlan } from "./job-layers.js";
 import { executeExport } from "./job-export.js";
 
-const masterKey = process.env.ECOMGEN_MASTER_KEY;
-if (!masterKey) throw new Error("ECOMGEN_MASTER_KEY must be a base64-encoded 32-byte key");
+const masterKey = process.env.VisionForge_MASTER_KEY;
+if (!masterKey) throw new Error("VisionForge_MASTER_KEY must be a base64-encoded 32-byte key");
 const projectRoot = resolve(import.meta.dirname, "../../..");
-const dataDir = resolveDataDir(process.env.ECOMGEN_DATA_DIR, projectRoot);
-const repository = new EcomRepository(openDatabase(resolve(dataDir, "ecomgen.sqlite")));
+const dataDir = resolveDataDir(process.env.VisionForge_DATA_DIR, projectRoot);
+const repository = new EcomRepository(openDatabase(resolve(dataDir, "VisionForge.sqlite")));
 const suiteCatalog = new SuiteCatalog({ dataDir, repository });
 await suiteCatalog.refresh();
 const storage = new LocalAssetStore(dataDir); await storage.initialize();
@@ -105,7 +105,7 @@ worker.on("failed", (job, error) => { console.error(`Queue job ${job?.id ?? "unk
 // 进程存活不等于已在消费：未连接队列时入队的任务只会静默等待。启动日志是 e2e 与运维
 // 唯一可观察的就绪信号，Mock E2E 依赖这一行判定可以开始提交任务。
 await worker.waitUntilReady();
-console.log("ecomgen worker ready");
+console.log("VisionForge worker ready");
 async function stop(): Promise<void> { clearInterval(referenceCleanupTimer); await worker.close(); await executionQueue.close(); await executionRedis.quit(); await events.close(); await redis.quit(); }
 process.once("SIGINT", () => { void stop().then(() => process.exit(0)); });
 process.once("SIGTERM", () => { void stop().then(() => process.exit(0)); });

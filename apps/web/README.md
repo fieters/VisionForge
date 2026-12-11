@@ -1,6 +1,6 @@
-# @ecomgen/web
+# @visionforge/web
 
-EcomGen 桌面优先工作台前端，基于 React 19、Vite 6、Ant Design 6、React Router 7、TanStack Query 5 与 Motion 构建。
+VisionForge 桌面优先工作台前端，基于 React 19、Vite 6、Ant Design 6、React Router 7、TanStack Query 5 与 Motion 构建。
 
 前端只通过 REST 与 SSE 同 `apps/api` 通信，不直连 Redis、SQLite、本地文件系统或外部模型 Provider；REST 响应是状态真相，SSE 仅触发 TanStack Query 缓存失效。
 
@@ -19,16 +19,16 @@ pnpm dev:web        # Vite 开发服务器，默认将 /api 代理至 127.0.0.1:
 常用包内脚本：
 
 ```bash
-pnpm --filter @ecomgen/web build    # tsc 类型检查 + vite build
-pnpm --filter @ecomgen/web test     # Vitest（jsdom + MSW）
-pnpm --filter @ecomgen/web gen:api  # 从根目录 openapi.yaml 重新生成 src/api/schema.d.ts
+pnpm --filter @visionforge/web build    # tsc 类型检查 + vite build
+pnpm --filter @visionforge/web test     # Vitest（jsdom + MSW）
+pnpm --filter @visionforge/web gen:api  # 从根目录 openapi.yaml 重新生成 src/api/schema.d.ts
 ```
 
 ### 环境变量
 
 可按需在 `apps/web/.env` 中配置（参考 `.env.example`）：
 
-- `VITE_API_BASE_URL`：**构建期**环境变量。不设置时默认走同源相对路径 `/api/v1`（本地开发由 Vite 代理转发，Docker Compose 部署由 API 同源托管）。前后端分离部署时，必须在 `build` 前设置为浏览器可达的 API 基地址（如 `https://api.example.com/api/v1`），并在后端配置 `ECOMGEN_CORS_ORIGINS`。
+- `VITE_API_BASE_URL`：**构建期**环境变量。不设置时默认走同源相对路径 `/api/v1`（本地开发由 Vite 代理转发，Docker Compose 部署由 API 同源托管）。前后端分离部署时，必须在 `build` 前设置为浏览器可达的 API 基地址（如 `https://api.example.com/api/v1`），并在后端配置 `VisionForge_CORS_ORIGINS`。
 
 ## 目录结构
 
@@ -65,7 +65,7 @@ src/
 
 1. 修改 `packages/contracts/src` 对应 Schema；
 2. 在根目录运行 `pnpm gen:openapi` 更新 `openapi.yaml`；
-3. 运行 `pnpm --filter @ecomgen/web gen:api` 重新生成 `src/api/schema.d.ts`；
+3. 运行 `pnpm --filter @visionforge/web gen:api` 重新生成 `src/api/schema.d.ts`；
 4. 同步更新 `src/test/msw/handlers.ts` 中的 Mock 响应。
 
 ## 字体

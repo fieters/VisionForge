@@ -6,7 +6,7 @@
  * 因此把 jobId 落到本地存储，挂载时恢复。
  */
 
-const KEY = "ecomgen.suiteForge.lastJobId";
+const KEY = "VisionForge.suiteForge.lastJobId";
 
 export function loadForgeJobId(): string | undefined {
   try {
